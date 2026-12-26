@@ -29,3 +29,5 @@ A 的认证过滤器应把已验证会话写入 Spring Security `SecurityContext
 ## 4. O 的输入
 
 `visit_daily` 由 B 持久化，O 的去重访问汇总通过 `b.portal.port.VisitDailyRecorder.record(date, uv, source)` 写入（日期按 Asia/Shanghai 自然日）；未提供时 M19 的 `uv` 省略。`source` 为去重口径/来源标识，口径未确认不得写入。对象存储须开启版本或允许 B 使用随机写一次内部键；B 不抓取任何用户 URL。
+
+O 需把 `PUBLIC_MEDIA_BASE_URL` 指向只映射对象存储 `public/` 前缀的可撤回 CDN（或经隔离测试的专用读取入口），不暴露 `quarantine/`、`immutable/`、`preview/`、`staging/`。配置 `CDN_PURGE_URL`（及可选 `CDN_PURGE_TOKEN`）时，B 的清理任务会 POST `{"urls":[...]}` 并要求 2xx；供应商协议不同则由 O 提供自己的 `CdnPurgeClient` Bean。未配置时清理回执为 `ORIGIN_ONLY`，仅证明源站对象已删除，不等于边缘 CDN 已清。

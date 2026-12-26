@@ -62,9 +62,13 @@ public abstract class AbstractBackendIT {
                     .withDatabaseName(DB_NAME)
                     .withUsername(DB_USER)
                     .withPassword(DB_PASSWORD)
+                    .withStartupTimeout(Duration.ofMinutes(6))
                     .withReuse(false);
     protected static final GenericContainer<?> REDIS =
-            new GenericContainer<>("redis:7.4-alpine").withExposedPorts(6379).withReuse(false);
+            new GenericContainer<>("redis:7.4-alpine")
+                    .withExposedPorts(6379)
+                    .withStartupTimeout(Duration.ofMinutes(3))
+                    .withReuse(false);
     protected static final GenericContainer<?> MINIO =
             new GenericContainer<>("minio/minio:RELEASE.2025-04-22T22-12-26Z")
                     .withEnv("MINIO_ROOT_USER", S3_USER)
