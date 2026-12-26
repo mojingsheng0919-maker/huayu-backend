@@ -32,6 +32,7 @@
     <google-java-format.version>1.24.0</google-java-format.version>
     <surefire.version>3.5.2</surefire.version>
     <integration.skip>true</integration.skip>
+    <docker.api.version>1.44</docker.api.version>
   </properties>
 
   <dependencyManagement>
@@ -198,6 +199,11 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
         <version>${surefire.version}</version>
+        <configuration>
+          <systemPropertyVariables>
+            <api.version>${docker.api.version}</api.version>
+          </systemPropertyVariables>
+        </configuration>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
@@ -205,6 +211,9 @@
         <version>${surefire.version}</version>
         <configuration>
           <skipTests>${integration.skip}</skipTests>
+          <systemPropertyVariables>
+            <api.version>${docker.api.version}</api.version>
+          </systemPropertyVariables>
         </configuration>
         <executions>
           <execution>

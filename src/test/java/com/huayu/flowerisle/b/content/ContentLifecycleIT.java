@@ -407,10 +407,9 @@ class ContentLifecycleIT extends AbstractBackendIT {
         List<Map<String, Object>> swapped = new ArrayList<>();
         swapped.add(steps.get(0));
         swapped.add(steps.get(1));
-        swapped.get(0).put("position", 20);
-        swapped.get(0).put("mediaId", null);
-        swapped.get(1).put("position", 10);
-        swapped.get(1).put("mediaId", mediaId);
+        swapped.get(0).put("position", 10);
+        swapped.get(1).put("position", 20);
+        swapped.get(1).put("mediaId", null);
         reordered.put("steps", swapped);
 
         mvc.perform(
