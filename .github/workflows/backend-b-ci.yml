@@ -20,6 +20,8 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+      - name: Build checksum-verified MinIO test image
+        run: bash scripts/build-test-minio-image.sh
       - name: Spotless, unit and integration tests, Checkstyle, JaCoCo
         run: ./mvnw -B -Pintegration verify
       - name: Test reports
@@ -33,4 +35,3 @@ jobs:
             target/site/jacoco
             target/checkstyle-result.xml
           if-no-files-found: ignore
-

@@ -5,6 +5,7 @@
 - 环境：Windows 11；Java 21.0.7；Maven Wrapper 3.9.9；非管理员桌面，以 QEMU TCG 软件虚拟机运行 Alpine Linux 3.25.1。
 - Docker：Client/Server Engine 29.10.2，`DOCKER_HOST=tcp://127.0.0.1:2375`，`linux/amd64`。
 - 容器：真实 MySQL `8.4`（8.4.13.1）、Redis `7.4-alpine`、MinIO `RELEASE.2025-04-22T22-12-26Z`。Docker Hub 直连超时，MinIO 使用官方中国镜像站归档二进制（SHA-256 `53e2a2cb…817c` 校验通过）构建为同名本地镜像；不是 mock 存储。
+- CI：`scripts/build-test-minio-image.sh` 与 `docker/minio-test.Dockerfile` 用同一归档和 SHA-256 在 runner 上构建同名 MinIO 测试镜像，因此不依赖公共镜像仓库中的 MinIO tag。
 - 测试由 Testcontainers 1.21.3 启动三容器，MockMvc 访问真实 Spring Boot 应用、Flyway、MySQL、Redis、MinIO。A/C/O 端口只在测试上下文使用 Mockito 替身。
 
 ## 1. 最终执行命令
@@ -57,4 +58,3 @@ JaCoCo 最终报告 `target/site/jacoco/index.html`：
 - 未在真实 staging 部署；容器验证为本机隔离真实依赖，不等于预发/上线验收。
 - CDN 未配置时清理回执为 `ORIGIN_ONLY`（只证明源站对象已删除）；生产需配置 `CDN_PURGE_URL`/token 或由 O 提供 `CdnPurgeClient`。
 - 没有人类 reviewer 的 approve；PR/合入 `main` 按团队流程由有权限成员完成，本分支未直接写 `main`。
-

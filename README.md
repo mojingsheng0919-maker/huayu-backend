@@ -21,8 +21,11 @@
 完整集成测试需要可用的 Docker 引擎（Testcontainers 启动 MySQL 8.4、Redis 7.4 和 MinIO）。普通 `test` 只运行不连数据库的单测；`*IT` 由 Failsafe 在 `verify` 阶段运行，未运行时会明确标记为 skipped，不能当作集成通过。真实执行命令：
 
 ```powershell
+.\scripts\build-test-minio-image.sh   # Bash/Git Bash；固定官方归档版本并校验 SHA-256 后构建本地 MinIO 镜像
 .\mvnw.cmd -Pintegration verify
 ```
+
+CI 的 Linux runner 会自动执行同一个构建脚本，再启动真实 MySQL/Redis/MinIO。
 
 ## 配置
 
