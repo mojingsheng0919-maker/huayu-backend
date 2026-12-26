@@ -1,0 +1,14 @@
+target/
+.idea/
+.vscode/
+*.iml
+.env
+*.env.local
+*.log
+.DS_Store
+Thumbs.db
+test-results/
+allure-results/
+*.p12
+*.jks
+
