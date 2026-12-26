@@ -9,6 +9,7 @@ import com.huayu.flowerisle.b.media.api.ContentKind;
 import com.huayu.flowerisle.b.media.api.MediaEventConsumer;
 import com.huayu.flowerisle.b.media.mapper.ConsumerReceiptEntity;
 import com.huayu.flowerisle.b.media.mapper.ConsumerReceiptMapper;
+import com.huayu.flowerisle.b.media.port.ContentReleaseEligibilityPort;
 import com.huayu.flowerisle.b.portal.port.CatalogCacheInvalidator;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -33,6 +34,7 @@ public class MediaEventService implements MediaEventConsumer {
     private final ConsumerReceiptMapper receiptMapper;
     private final MediaReleaseCoordinator coordinator;
     private final CatalogCacheInvalidator cacheInvalidator;
+    private final ContentReleaseEligibilityPort eligibility;
     private final TimeProvider time;
     private final TransactionTemplate transactions;
 
@@ -40,11 +42,13 @@ public class MediaEventService implements MediaEventConsumer {
             ConsumerReceiptMapper receiptMapper,
             MediaReleaseCoordinator coordinator,
             CatalogCacheInvalidator cacheInvalidator,
+            ContentReleaseEligibilityPort eligibility,
             TimeProvider time,
             PlatformTransactionManager transactionManager) {
         this.receiptMapper = receiptMapper;
         this.coordinator = coordinator;
         this.cacheInvalidator = cacheInvalidator;
+        this.eligibility = eligibility;
         this.time = time;
         this.transactions = new TransactionTemplate(transactionManager);
     }
@@ -54,7 +58,12 @@ public class MediaEventService implements MediaEventConsumer {
         requireEvent(event, "MEDIA_RELEASE", Set.of(ContentKind.WORK));
         return consume(
                 event,
-                kind -> coordinator.prepareNewVersion(kind, event.targetId(), event.revision()));
+                kind -> {
+                    // 迟到/旧版本的 MEDIA_RELEASE 不能先撤掉当前公开版的图片。
+                    if (eligibility.isPublicAtRevision(kind, event.targetId(), event.revision())) {
+                        coordinator.prepareNewVersion(kind, event.targetId(), event.revision());
+                    }
+                });
     }
 
     @Override

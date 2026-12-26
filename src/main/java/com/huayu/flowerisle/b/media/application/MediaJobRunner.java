@@ -292,6 +292,12 @@ public class MediaJobRunner {
             storage.delete(payload.quarantineKey());
         }
         if (payload.publicKey() != null && !payload.publicKey().isBlank()) {
+            // 撤回后又重新发布：旧清理任务不能误删再次生效的同一公共对象。
+            MediaAssetEntity current = assetMapper.selectById(job.getMediaId());
+            if (current != null && payload.publicKey().equals(current.getPublicKey())) {
+                log.info("skip stale cleanup for re-released assetId={}", job.getMediaId());
+                return;
+            }
             storage.delete(payload.publicKey());
             String publicUrl = mediaUrls.publicUrl(payload.publicKey());
             PurgeReceipt receipt = cdnPurgeClient.purge(publicUrl);
@@ -319,7 +325,9 @@ public class MediaJobRunner {
                         jobMapper.retry(job.getId(), now.plusMinutes(delay), error, now);
                     }
                 });
-        metrics.jobDead(job.getJobType());
+        if (attempts >= MAX_ATTEMPTS) {
+            metrics.jobDead(job.getJobType());
+        }
         if ("CLEANUP".equals(job.getJobType())) {
             metrics.cleanupFailure();
         }

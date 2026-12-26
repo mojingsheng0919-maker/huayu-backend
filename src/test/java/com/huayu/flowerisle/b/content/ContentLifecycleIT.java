@@ -46,6 +46,71 @@ class ContentLifecycleIT extends AbstractBackendIT {
     @Autowired MediaJobRunner jobRunner;
 
     @Test
+    void failedCreateRollsBackBindingAndIdempotencyThenSameKeyCanRetry() throws Exception {
+        String mediaId = uploadAsEditor("editor1", "SPECIES");
+        Map<String, Object> invalid = speciesForm("回滚花种", "rollback-flower", mediaId);
+        invalid.put("mediaIds", List.of(mediaId, "md_missing"));
+        String key = "species-rollback-0001";
+        mvc.perform(
+                        adminPost("/api/v1/admin/species", key)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(mapper.writeValueAsString(invalid)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("NOT_FOUND"));
+
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM species", Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM species_image", Integer.class))
+                .isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM asset_binding", Integer.class))
+                .isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM content_idempotency", Integer.class))
+                .isZero();
+
+        Map<String, Object> valid = speciesForm("回滚花种", "rollback-flower", mediaId);
+        MvcResult retried =
+                mvc.perform(
+                                adminPost("/api/v1/admin/species", key)
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .content(mapper.writeValueAsString(valid)))
+                        .andExpect(status().isCreated())
+                        .andExpect(jsonPath("$.data.version").value(1))
+                        .andReturn();
+        String createdId =
+                mapper.readTree(retried.getResponse().getContentAsString(StandardCharsets.UTF_8))
+                        .path("data")
+                        .path("id")
+                        .asText();
+        mvc.perform(
+                        adminPost("/api/v1/admin/species/status", null)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        mapper.writeValueAsString(
+                                                Map.of(
+                                                        "items",
+                                                        List.of(
+                                                                Map.of(
+                                                                        "id", createdId, "version",
+                                                                        1)),
+                                                        "action",
+                                                        "TAKEDOWN"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[0].ok").value(false))
+                .andExpect(jsonPath("$.data.items[0].code").value("STATE_CONFLICT"));
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT status FROM species WHERE id = ?", String.class, createdId))
+                .isEqualTo("DRAFT");
+
+        mvc.perform(
+                        adminPost("/api/v1/admin/species", "species-rollback-0002")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(mapper.writeValueAsString(valid)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("SLUG_CONFLICT"));
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM species", Integer.class)).isEqualTo(1);
+    }
+
+    @Test
     void speciesDraftPublishEditTakedownAndRepublishMatchContract() throws Exception {
         when(workQuery.publicBySpecies(anyString(), anyInt())).thenReturn(List.of());
         when(workQuery.publicByTemplate(anyString(), anyInt())).thenReturn(List.of());

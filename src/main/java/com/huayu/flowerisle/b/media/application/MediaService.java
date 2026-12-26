@@ -218,6 +218,13 @@ public class MediaService {
                                 return locked;
                             });
             metrics.confirmSucceeded(purpose);
+            try {
+                // 已固化到不可变内部键，隔离区临时对象可以立刻回收；失败不影响已成功确认。
+                storage.delete(asset.getQuarantineKey());
+            } catch (ObjectStorageException ex) {
+                metrics.cleanupFailure();
+                // 后续临时对象清理任务/对账可补偿；此处不把成功固化的结果误报为失败。
+            }
             return toAsset(finalized);
         } catch (BizException ex) {
             throw ex;
