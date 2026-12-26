@@ -4,7 +4,7 @@ set -euo pipefail
 
 version="RELEASE.2025-04-22T22-12-26Z"
 expected_sha="53e2a2cb16c5366ea6fbbc479c19ddb4c6a0948273e752f740fb1fbf27bb817c"
-url="https://dl.minio.org.cn/server/minio/release/linux-amd64/archive/minio.${version}"
+url="https://github.com/mojingsheng0919-maker/huayu-backend/releases/download/test-minio-${version}/minio-linux-amd64"
 image="minio/minio:${version}"
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 work_dir="$(mktemp -d)"
@@ -25,4 +25,3 @@ cp "$repo_root/docker/minio-test.Dockerfile" "$work_dir/Dockerfile"
 docker build --tag "$image" "$work_dir"
 docker image inspect "$image" --format '{{.RepoTags}} {{.Id}}' >/dev/null
 echo "Built verified test image $image"
-

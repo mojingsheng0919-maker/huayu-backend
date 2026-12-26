@@ -5,7 +5,7 @@
 - 环境：Windows 11；Java 21.0.7；Maven Wrapper 3.9.9；非管理员桌面，以 QEMU TCG 软件虚拟机运行 Alpine Linux 3.25.1。
 - Docker：Client/Server Engine 29.10.2，`DOCKER_HOST=tcp://127.0.0.1:2375`，`linux/amd64`。
 - 容器：真实 MySQL `8.4`（8.4.13.1）、Redis `7.4-alpine`、MinIO `RELEASE.2025-04-22T22-12-26Z`。Docker Hub 直连超时，MinIO 使用官方中国镜像站归档二进制（SHA-256 `53e2a2cb…817c` 校验通过）构建为同名本地镜像；不是 mock 存储。
-- CI：`scripts/build-test-minio-image.sh` 与 `docker/minio-test.Dockerfile` 用同一归档和 SHA-256 在 runner 上构建同名 MinIO 测试镜像，因此不依赖公共镜像仓库中的 MinIO tag。
+- CI：MinIO 二进制已固定保存为该仓库的预发布测试夹具（tag `test-minio-RELEASE.2025-04-22T22-12-26Z`）；`scripts/build-test-minio-image.sh` 与 `docker/minio-test.Dockerfile` 从 GitHub 下载该夹具、校验 SHA-256 并在 runner 上构建同名 MinIO 镜像，不依赖公共 MinIO 镜像 tag 或第三方镜像站。
 - 测试由 Testcontainers 1.21.3 启动三容器，MockMvc 访问真实 Spring Boot 应用、Flyway、MySQL、Redis、MinIO。A/C/O 端口只在测试上下文使用 Mockito 替身。
 
 ## 1. 最终执行命令
