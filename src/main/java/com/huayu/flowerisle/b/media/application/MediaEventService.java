@@ -54,9 +54,7 @@ public class MediaEventService implements MediaEventConsumer {
         requireEvent(event, "MEDIA_RELEASE", Set.of(ContentKind.WORK));
         return consume(
                 event,
-                kind ->
-                        coordinator.prepareNewVersion(
-                                kind, event.targetId(), event.revision()));
+                kind -> coordinator.prepareNewVersion(kind, event.targetId(), event.revision()));
     }
 
     @Override
@@ -71,14 +69,14 @@ public class MediaEventService implements MediaEventConsumer {
                                     () -> {
                                         try {
                                             if (kind == ContentKind.SPECIES) {
-                                                cacheInvalidator.evictSpeciesById(
-                                                        event.targetId());
+                                                cacheInvalidator.evictSpeciesById(event.targetId());
                                             } else if (kind == ContentKind.TEMPLATE) {
                                                 cacheInvalidator.evictTutorial(event.targetId());
                                             }
                                         } catch (RuntimeException ex) {
                                             log.warn(
-                                                    "cache invalidation after hidden event failed kind={} targetId={}",
+                                                    "cache invalidation after hidden event failed"
+                                                            + " kind={} targetId={}",
                                                     kind,
                                                     event.targetId());
                                         }
@@ -152,4 +150,3 @@ public class MediaEventService implements MediaEventConsumer {
         }
     }
 }
-

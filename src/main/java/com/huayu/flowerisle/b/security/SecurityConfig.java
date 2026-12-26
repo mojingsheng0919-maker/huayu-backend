@@ -14,7 +14,6 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /**
  * B 的默认回退安全链。A 的认证过滤器/安全链应在自己的模块中接入并排在前面。
@@ -88,6 +87,7 @@ public class SecurityConfig {
         response.setStatus(status);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding("UTF-8");
+        response.setHeader("Cache-Control", "private, no-store");
         if (status == HttpServletResponse.SC_UNAUTHORIZED) {
             response.setHeader("WWW-Authenticate", "Bearer");
         }
@@ -96,4 +96,3 @@ public class SecurityConfig {
                 new ApiError(code, message, TraceContext.currentTraceId(), null, null));
     }
 }
-

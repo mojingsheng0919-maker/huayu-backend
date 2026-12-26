@@ -10,8 +10,8 @@ import com.huayu.flowerisle.b.media.api.MediaModels.AssetState;
 import com.huayu.flowerisle.b.media.api.MediaModels.Confirm;
 import com.huayu.flowerisle.b.media.api.MediaModels.Policy;
 import com.huayu.flowerisle.b.media.api.MediaModels.UploadInput;
-import com.huayu.flowerisle.b.media.infra.MediaMetrics;
 import com.huayu.flowerisle.b.media.infra.MediaImageProcessor;
+import com.huayu.flowerisle.b.media.infra.MediaMetrics;
 import com.huayu.flowerisle.b.media.mapper.MediaAssetEntity;
 import com.huayu.flowerisle.b.media.mapper.MediaAssetMapper;
 import com.huayu.flowerisle.b.media.mapper.MediaJobEntity;
@@ -21,7 +21,6 @@ import com.huayu.flowerisle.b.media.port.ObjectStorage.PresignedRequest;
 import com.huayu.flowerisle.b.media.port.ObjectStorage.StoredObject;
 import com.huayu.flowerisle.b.media.port.ObjectStorageException;
 import com.huayu.flowerisle.b.security.CurrentActor;
-import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
@@ -109,8 +108,7 @@ public class MediaService {
         Instant expiresAt =
                 now.plusSeconds(properties.getMedia().getUploadTtlSeconds())
                         .toInstant(ZoneOffset.UTC);
-        return new Policy(
-                mediaId, presigned.url(), Map.of("Content-Type", mime), expiresAt);
+        return new Policy(mediaId, presigned.url(), Map.of("Content-Type", mime), expiresAt);
     }
 
     public Asset confirm(CurrentActor actor, Confirm command) {
@@ -255,7 +253,8 @@ public class MediaService {
                         LocalDateTime now = time.utcNow();
                         locked.setState("REJECTED");
                         locked.setRejectReason(reason);
-                        locked.setConfirmedAt(locked.getConfirmedAt() == null ? now : locked.getConfirmedAt());
+                        locked.setConfirmedAt(
+                                locked.getConfirmedAt() == null ? now : locked.getConfirmedAt());
                         locked.setUpdatedAt(now);
                         locked.setVersion(locked.getVersion() + 1);
                         assetMapper.updateById(locked);
@@ -365,4 +364,3 @@ public class MediaService {
         }
     }
 }
-

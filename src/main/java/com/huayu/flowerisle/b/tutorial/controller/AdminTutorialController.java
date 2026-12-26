@@ -95,8 +95,7 @@ public class AdminTutorialController {
 
     /** M18。 */
     @PostMapping("/status")
-    public ResponseEntity<ApiResponse<BatchResult>> changeStatus(
-            @Valid @RequestBody Batch batch) {
+    public ResponseEntity<ApiResponse<BatchResult>> changeStatus(@Valid @RequestBody Batch batch) {
         return privateOk(tutorialService.changeStatus(actors.current(), batch));
     }
 
@@ -106,4 +105,3 @@ public class AdminTutorialController {
                 .body(ApiResponse.ok(value));
     }
 }
-

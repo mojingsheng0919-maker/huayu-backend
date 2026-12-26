@@ -10,4 +10,3 @@ public interface SpeciesCatalogFacade {
 
     Optional<FlowerPublic> findPublishedSpecies(String speciesId);
 }
-

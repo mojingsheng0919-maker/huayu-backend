@@ -18,4 +18,3 @@ public class TraceFilterConfiguration {
         return registration;
     }
 }
-

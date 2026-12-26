@@ -28,4 +28,3 @@ public class TutorialEntity {
     private String updatedBy;
     private String publishedBy;
 }
-

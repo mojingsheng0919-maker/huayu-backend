@@ -1,5 +1,7 @@
 package com.huayu.flowerisle.b.common;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.huayu.flowerisle.b.config.FlowerIsleProperties;
 import com.huayu.flowerisle.b.security.CurrentActor;
 import com.huayu.flowerisle.b.species.mapper.ContentIdempotencyEntity;
@@ -17,8 +19,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
- * 发布/新建幂等：Redis SETNX 抢同一操作锁，数据库 (actor, operation, key) 唯一保存成功结果 24h。
- * 调用方必须在 Spring 事务内调用；数据库记录与业务写入同事务提交/回滚。
+ * 发布/新建幂等：Redis SETNX 抢同一操作锁，数据库 (actor, operation, key) 唯一保存成功结果 24h。 调用方必须在 Spring
+ * 事务内调用；数据库记录与业务写入同事务提交/回滚。
  */
 @Component
 public class IdempotencyStore {
@@ -27,16 +29,19 @@ public class IdempotencyStore {
     private final ContentIdempotencyMapper mapper;
     private final FlowerIsleProperties properties;
     private final TimeProvider time;
+    private final ObjectMapper objectMapper;
 
     public IdempotencyStore(
             StringRedisTemplate redis,
             ContentIdempotencyMapper mapper,
             FlowerIsleProperties properties,
-            TimeProvider time) {
+            TimeProvider time,
+            ObjectMapper objectMapper) {
         this.redis = redis;
         this.mapper = mapper;
         this.properties = properties;
         this.time = time;
+        this.objectMapper = objectMapper;
     }
 
     public IdempotentResult execute(
@@ -52,7 +57,13 @@ public class IdempotencyStore {
         if (key.length() < 8 || key.length() > 128) {
             throw BizException.validation("Idempotency-Key", "长度必须为 8–128");
         }
-        String requestHash = sha256(operation + "\n" + actor.accountId() + "\n" + payload);
+        String payloadJson;
+        try {
+            payloadJson = objectMapper.writeValueAsString(payload);
+        } catch (JsonProcessingException ex) {
+            throw new IllegalStateException("idempotency payload serialization failed", ex);
+        }
+        String requestHash = sha256(operation + "\n" + actor.accountId() + "\n" + payloadJson);
         String redisKey = "fi:b:idem:" + operation + ":" + actor.accountId() + ":" + key;
         Boolean acquired;
         try {
@@ -61,7 +72,8 @@ public class IdempotencyStore {
                             .setIfAbsent(
                                     redisKey,
                                     "IN_PROGRESS",
-                                    Duration.ofSeconds(properties.getIdempotency().getLockSeconds()));
+                                    Duration.ofSeconds(
+                                            properties.getIdempotency().getLockSeconds()));
         } catch (DataAccessException ex) {
             throw BizException.unavailable("幂等服务暂不可用，请稍后重试");
         }
@@ -88,8 +100,7 @@ public class IdempotencyStore {
             record.setResourceVersion(result.version());
             record.setCreatedAt(now);
             record.setUpdatedAt(now);
-            record.setExpiresAt(
-                    now.plusSeconds(properties.getIdempotency().getTtlSeconds()));
+            record.setExpiresAt(now.plusSeconds(properties.getIdempotency().getTtlSeconds()));
             mapper.insert(record);
             return result;
         } catch (RuntimeException ex) {
@@ -111,8 +122,7 @@ public class IdempotencyStore {
         throw BizException.conflict("REQUEST_IN_PROGRESS", "相同请求正在处理中，请稍后按原键查询");
     }
 
-    private static IdempotentResult replay(
-            ContentIdempotencyEntity existing, String requestHash) {
+    private static IdempotentResult replay(ContentIdempotencyEntity existing, String requestHash) {
         if (!existing.getRequestHash().equals(requestHash)) {
             throw BizException.conflict("IDEMPOTENCY_CONFLICT", "同一幂等键不能用于不同请求内容");
         }
@@ -128,4 +138,3 @@ public class IdempotencyStore {
         }
     }
 }
-

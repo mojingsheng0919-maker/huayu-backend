@@ -7,4 +7,3 @@ public interface MediaEventConsumer {
 
     ContentEventAck onContentHidden(ContentEvent event);
 }
-

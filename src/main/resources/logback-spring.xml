@@ -5,18 +5,9 @@
     <encoder class="net.logstash.logback.encoder.LogstashEncoder">
       <includeMdc>true</includeMdc>
       <customFields>{"service":"${appName}"}</customFields>
-      <fieldNames>
-        <timestamp>timestamp</timestamp>
-        <message>message</message>
-        <thread>thread</thread>
-        <level>level</level>
-        <logger>logger</logger>
-        <stackTrace>stackTrace</stackTrace>
-      </fieldNames>
     </encoder>
   </appender>
   <root level="INFO">
     <appender-ref ref="JSON"/>
   </root>
 </configuration>
-

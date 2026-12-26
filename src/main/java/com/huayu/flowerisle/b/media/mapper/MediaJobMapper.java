@@ -22,8 +22,7 @@ public interface MediaJobMapper extends BaseMapper<MediaJobEntity> {
             ORDER BY next_attempt_at ASC, id ASC
             LIMIT #{limit}
             """)
-    List<MediaJobEntity> findClaimable(
-            @Param("now") LocalDateTime now, @Param("limit") int limit);
+    List<MediaJobEntity> findClaimable(@Param("now") LocalDateTime now, @Param("limit") int limit);
 
     @Update(
             """
@@ -69,8 +68,5 @@ public interface MediaJobMapper extends BaseMapper<MediaJobEntity> {
                 updated_at = #{now}, version = version + 1
             WHERE id = #{id} AND state = 'RUNNING'
             """)
-    int dead(
-            @Param("id") String id,
-            @Param("error") String error,
-            @Param("now") LocalDateTime now);
+    int dead(@Param("id") String id, @Param("error") String error, @Param("now") LocalDateTime now);
 }

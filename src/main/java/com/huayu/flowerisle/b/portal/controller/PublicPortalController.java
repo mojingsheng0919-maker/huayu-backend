@@ -44,4 +44,3 @@ public class PublicPortalController {
         return ApiResponse.ok(searchService.search(q, type, page, size));
     }
 }
-

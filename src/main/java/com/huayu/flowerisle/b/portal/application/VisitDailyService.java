@@ -29,7 +29,11 @@ public class VisitDailyService implements VisitDailyRecorder {
 
     @Override
     public void record(LocalDate shanghaiDay, int uv, String source) {
-        if (shanghaiDay == null || uv < 0 || source == null || source.isBlank() || source.length() > 80) {
+        if (shanghaiDay == null
+                || uv < 0
+                || source == null
+                || source.isBlank()
+                || source.length() > 80) {
             throw BizException.validation("访问汇总参数非法");
         }
         transactions.executeWithoutResult(
@@ -55,4 +59,3 @@ public class VisitDailyService implements VisitDailyRecorder {
                 });
     }
 }
-

@@ -22,4 +22,3 @@ public class SpeciesAliasEntity {
     private LocalDateTime updatedAt;
     private Long version;
 }
-

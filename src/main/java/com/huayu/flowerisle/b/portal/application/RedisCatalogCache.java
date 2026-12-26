@@ -16,10 +16,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
-/**
- * 仅缓存公开可重建详情，key 由公开 slug/ID 组成；TTL 加随机抖动，空值短缓存。
- * Redis 异常时公开读有限回源 DB；私有数据永不进入此缓存。
- */
+/** 仅缓存公开可重建详情，key 由公开 slug/ID 组成；TTL 加随机抖动，空值短缓存。 Redis 异常时公开读有限回源 DB；私有数据永不进入此缓存。 */
 @Component
 public class RedisCatalogCache implements CatalogCacheInvalidator {
 
@@ -58,7 +55,10 @@ public class RedisCatalogCache implements CatalogCacheInvalidator {
     }
 
     public void storeSpeciesNull(String slug) {
-        store(keySpecies(slug), null, Duration.ofSeconds(properties.getCatalog().getNullCacheSeconds()));
+        store(
+                keySpecies(slug),
+                null,
+                Duration.ofSeconds(properties.getCatalog().getNullCacheSeconds()));
     }
 
     public void storeTutorial(String id, TutorialDetail detail) {
@@ -66,7 +66,10 @@ public class RedisCatalogCache implements CatalogCacheInvalidator {
     }
 
     public void storeTutorialNull(String id) {
-        store(keyTutorial(id), null, Duration.ofSeconds(properties.getCatalog().getNullCacheSeconds()));
+        store(
+                keyTutorial(id),
+                null,
+                Duration.ofSeconds(properties.getCatalog().getNullCacheSeconds()));
     }
 
     @Override
@@ -120,8 +123,7 @@ public class RedisCatalogCache implements CatalogCacheInvalidator {
             return;
         }
         try {
-            String raw =
-                    value == null ? NULL_SENTINEL : objectMapper.writeValueAsString(value);
+            String raw = value == null ? NULL_SENTINEL : objectMapper.writeValueAsString(value);
             redis.opsForValue().set(key, raw, ttl);
         } catch (DataAccessException ex) {
             metrics.cache("redis_error");

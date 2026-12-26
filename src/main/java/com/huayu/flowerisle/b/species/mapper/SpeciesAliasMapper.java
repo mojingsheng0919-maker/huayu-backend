@@ -11,4 +11,3 @@ public interface SpeciesAliasMapper extends BaseMapper<SpeciesAliasEntity> {
     @Delete("DELETE FROM species_alias WHERE species_id = #{speciesId}")
     int deleteBySpeciesId(@Param("speciesId") String speciesId);
 }
-

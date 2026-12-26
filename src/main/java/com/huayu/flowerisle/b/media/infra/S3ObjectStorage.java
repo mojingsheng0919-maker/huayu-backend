@@ -52,7 +52,8 @@ public class S3ObjectStorage implements ObjectStorage {
                             .signatureDuration(ttl)
                             .putObjectRequest(put)
                             .build();
-            return new PresignedRequest(presigner.presignPutObject(request).url().toString(), ttl.toSeconds());
+            return new PresignedRequest(
+                    presigner.presignPutObject(request).url().toString(), ttl.toSeconds());
         } catch (RuntimeException ex) {
             throw new ObjectStorageException("presign upload failed", ex);
         }
@@ -77,7 +78,8 @@ public class S3ObjectStorage implements ObjectStorage {
     public Optional<StoredObject> head(String objectKey) {
         try {
             HeadObjectResponse response =
-                    client.headObject(HeadObjectRequest.builder().bucket(bucket).key(objectKey).build());
+                    client.headObject(
+                            HeadObjectRequest.builder().bucket(bucket).key(objectKey).build());
             return Optional.of(
                     new StoredObject(
                             response.contentLength() == null ? 0 : response.contentLength(),
@@ -126,7 +128,8 @@ public class S3ObjectStorage implements ObjectStorage {
                                     .contentType(contentType)
                                     .build(),
                             RequestBody.fromBytes(bytes));
-            return new StoredObject(bytes.length, contentType, response.versionId(), response.eTag());
+            return new StoredObject(
+                    bytes.length, contentType, response.versionId(), response.eTag());
         } catch (RuntimeException ex) {
             throw new ObjectStorageException("object write failed", ex);
         }
@@ -160,4 +163,3 @@ public class S3ObjectStorage implements ObjectStorage {
         }
     }
 }
-

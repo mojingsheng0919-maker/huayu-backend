@@ -22,4 +22,3 @@ public class SpeciesImageEntity {
     private LocalDateTime updatedAt;
     private Long version;
 }
-

@@ -52,10 +52,10 @@ public interface MediaAssetMapper extends BaseMapper<MediaAssetEntity> {
 
     @Update(
             """
-            UPDATE media_asset
-            SET public_key = #{publicKey}, released_at = #{now}, updated_at = #{now}, version = version + 1
-            WHERE id = #{id} AND state = 'READY'
-            """)
+UPDATE media_asset
+SET public_key = #{publicKey}, released_at = #{now}, updated_at = #{now}, version = version + 1
+WHERE id = #{id} AND state = 'READY'
+""")
     int setPublicKey(
             @Param("id") String id,
             @Param("publicKey") String publicKey,

@@ -14,4 +14,3 @@ public interface ContentDtoMapper {
 
     TutorialPublic toPublic(TutorialForm form);
 }
-

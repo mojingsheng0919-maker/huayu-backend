@@ -23,4 +23,3 @@ public interface PublicWorkQueryPort {
     /** 首页 counts.works；真实公开可见总数。故障抛异常，不能用 0 顶替。 */
     Long publicWorkCount();
 }
-

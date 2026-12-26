@@ -2,6 +2,7 @@ package com.huayu.flowerisle.b.portal.application;
 
 import com.huayu.flowerisle.b.common.BizException;
 import com.huayu.flowerisle.b.common.Roles;
+import com.huayu.flowerisle.b.common.TimeProvider;
 import com.huayu.flowerisle.b.media.application.MediaService;
 import com.huayu.flowerisle.b.portal.api.PortalModels.Dashboard;
 import com.huayu.flowerisle.b.portal.api.PortalModels.Trend;
@@ -13,7 +14,6 @@ import com.huayu.flowerisle.b.portal.port.DashboardTaskView;
 import com.huayu.flowerisle.b.portal.port.RegistrationMetricsPort;
 import com.huayu.flowerisle.b.portal.port.WorkDashboardPort;
 import com.huayu.flowerisle.b.security.CurrentActor;
-import com.huayu.flowerisle.b.common.TimeProvider;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -69,8 +69,18 @@ public class DashboardService {
             submittedByDay.put(day, safeSubmitted(day));
         }
         Long submitted = submittedByDay.get(today);
-        Long pending = canSeeQueue ? safe(() -> positiveOrNull(workDashboard.pendingCount()), "dashboard_pending_unavailable") : null;
-        Long openCases = canSeeQueue ? safe(() -> positiveOrNull(workDashboard.openCasesCount()), "dashboard_cases_count_unavailable") : null;
+        Long pending =
+                canSeeQueue
+                        ? safe(
+                                () -> positiveOrNull(workDashboard.pendingCount()),
+                                "dashboard_pending_unavailable")
+                        : null;
+        Long openCases =
+                canSeeQueue
+                        ? safe(
+                                () -> positiveOrNull(workDashboard.openCasesCount()),
+                                "dashboard_cases_count_unavailable")
+                        : null;
 
         List<Trend> trend = buildTrend(days, submittedByDay);
         Long uv = null;
@@ -169,4 +179,3 @@ public class DashboardService {
         T get();
     }
 }
-

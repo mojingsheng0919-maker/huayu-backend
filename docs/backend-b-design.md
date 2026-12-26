@@ -25,7 +25,7 @@
 
 ## 3. 表、索引、快照与查询
 
-B 的 Flyway 只创建：`species`、`species_alias`、`species_image`、`tutorial`、`material`、`tutorial_step`、`media_asset`、`asset_binding`、`visit_daily`，以及 B 自有任务/幂等/事件回执表 `media_job`、`content_idempotency`、`consumer_receipt`。
+B 的 Flyway 只创建：`species`、`species_alias`、`species_image`、`tutorial`、`material`、`tutorial_step`、`media_asset`、`asset_binding`、`visit_daily`，以及 B 自有任务/幂等/回执/内容管理审计表 `media_job`、`content_idempotency`、`consumer_receipt`、`content_audit_log`。
 
 - `draft_json` 是编辑版本快照；`published_snapshot` 是只读公开快照。公开接口只读后者，编辑接口只读前者；`sourceRef` 只在后台编辑数据中出现。
 - `species_alias`、`material`、`tutorial_step` 是发布时从公开快照派生的索引/有序内容，下架时清公开派生数据；草稿的别名/材料/步骤只存在 `draft_json`，不污染公开索引。
@@ -54,11 +54,10 @@ B 的 Flyway 只创建：`species`、`species_alias`、`species_image`、`tutori
 
 ## 6. 稳定错误码
 
-`OK` 仅用于成功；错误遵循 `{code,message,traceId,fields?,retryAfter?}`，HTTP 状态按原约定。原契约列举：`BAD_REQUEST`、`SESSION_EXPIRED`、`FORBIDDEN`、`MEDIA_NOT_OWNED`、`NOT_FOUND`、`SLUG_CONFLICT`、`MEDIA_NOT_READY`、`IDEMPOTENCY_CONFLICT`、`REQUEST_IN_PROGRESS`、`VALIDATION_FAILED`、`RATE_LIMITED`、`INTERNAL_ERROR`、`UNAVAILABLE`。B 对原表未命名但必需的冲突补：`VERSION_CONFLICT`（过期 version）、`STATE_CONFLICT`（非法状态迁移）、`UPLOAD_EXPIRED`（凭证过期重签提示可复用 `MEDIA_NOT_READY`）。其余未定义情形优先复用通用码。
+`OK` 仅用于成功；错误遵循 `{code,message,traceId,fields?,retryAfter?}`，HTTP 状态按原约定。原契约列举：`BAD_REQUEST`、`SESSION_EXPIRED`、`FORBIDDEN`、`MEDIA_NOT_OWNED`、`NOT_FOUND`、`SLUG_CONFLICT`、`MEDIA_NOT_READY`、`IDEMPOTENCY_CONFLICT`、`REQUEST_IN_PROGRESS`、`VALIDATION_FAILED`、`RATE_LIMITED`、`INTERNAL_ERROR`、`UNAVAILABLE`。B 对原表未命名但必需的冲突补：`VERSION_CONFLICT`（过期 version）、`STATE_CONFLICT`（非法状态迁移）。上传凭证过期重签复用 `MEDIA_NOT_READY`，不另造新错误码。其余未定义情形优先复用通用码。
 
 ## 7. 指标与验收证据
 
 - 上传成功率（成功确认/发起凭证，按小时与用途）、图片处理耗时（确认→READY 直方图）、清理失败数（Dead/重试 job 计数）、缓存降级、HOT 降级。
 - 日志 MDC：`traceId`、`userId`，JSON 输出；不打印 token、签名地址、请求正文。慢请求/慢 SQL 监控由连接池/Actuator/Micrometer 接入并在运维文档配置。
 - 测试证据在最终交付时另行记录；不得把未运行 Docker 的集成测试写成已通过。
-

@@ -20,4 +20,3 @@ public class ContentIdempotencyEntity {
     private LocalDateTime updatedAt;
     private LocalDateTime expiresAt;
 }
-

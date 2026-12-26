@@ -34,4 +34,3 @@ public class MediaUrls {
         return value.substring(0, end);
     }
 }
-

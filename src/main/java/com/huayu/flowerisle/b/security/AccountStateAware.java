@@ -9,4 +9,3 @@ public interface AccountStateAware {
         return null;
     }
 }
-

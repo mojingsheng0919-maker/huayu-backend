@@ -26,4 +26,3 @@ public class ConsumerReceiptEntity {
     private LocalDateTime updatedAt;
     private Long version;
 }
-

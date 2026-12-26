@@ -32,8 +32,7 @@ public class MediaController {
 
     /** M07。 */
     @PostMapping("/upload-policy")
-    public ResponseEntity<ApiResponse<Policy>> uploadPolicy(
-            @Valid @RequestBody UploadInput input) {
+    public ResponseEntity<ApiResponse<Policy>> uploadPolicy(@Valid @RequestBody UploadInput input) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .header(HttpHeaders.CACHE_CONTROL, "private, no-store")
                 .body(ApiResponse.ok(mediaService.createUploadPolicy(actors.current(), input)));
@@ -55,4 +54,3 @@ public class MediaController {
                 .body(ApiResponse.ok(mediaService.getOwnAsset(actors.current(), id)));
     }
 }
-

@@ -11,4 +11,3 @@ public record DashboardCaseView(
         String state,
         long version,
         Instant createdAt) {}
-

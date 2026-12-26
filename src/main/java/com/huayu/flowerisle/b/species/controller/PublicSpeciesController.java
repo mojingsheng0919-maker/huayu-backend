@@ -50,4 +50,3 @@ public class PublicSpeciesController {
         return ApiResponse.ok(speciesService.getPublic(slug));
     }
 }
-

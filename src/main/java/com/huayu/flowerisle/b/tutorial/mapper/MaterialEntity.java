@@ -24,4 +24,3 @@ public class MaterialEntity {
     private LocalDateTime updatedAt;
     private Long version;
 }
-

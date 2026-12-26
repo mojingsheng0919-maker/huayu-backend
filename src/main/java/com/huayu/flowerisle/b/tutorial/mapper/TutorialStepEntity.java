@@ -23,4 +23,3 @@ public class TutorialStepEntity {
     private LocalDateTime updatedAt;
     private Long version;
 }
-

@@ -21,8 +21,7 @@ public class SearchService {
     private final SpeciesService speciesService;
     private final TutorialQueryService tutorialQueryService;
 
-    public SearchService(
-            SpeciesService speciesService, TutorialQueryService tutorialQueryService) {
+    public SearchService(SpeciesService speciesService, TutorialQueryService tutorialQueryService) {
         this.speciesService = speciesService;
         this.tutorialQueryService = tutorialQueryService;
     }
@@ -86,7 +85,12 @@ public class SearchService {
                 resultTutorials.add(row.tutorial());
             }
         }
-        return new Results(List.copyOf(resultFlowers), List.copyOf(resultTutorials), page, size, merged.size());
+        return new Results(
+                List.copyOf(resultFlowers),
+                List.copyOf(resultTutorials),
+                page,
+                size,
+                merged.size());
     }
 
     private static int rank(String query, List<String> names) {
@@ -111,6 +115,6 @@ public class SearchService {
 
     private record Ranked<T>(T card, int rank, int typeOrder) {}
 
-    private record Combined(int rank, String id, int typeOrder, FlowerCard flower, TutorialCard tutorial) {}
+    private record Combined(
+            int rank, String id, int typeOrder, FlowerCard flower, TutorialCard tutorial) {}
 }
-

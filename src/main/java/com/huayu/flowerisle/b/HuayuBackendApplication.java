@@ -11,8 +11,8 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 /**
  * 花屿模块化单体启动入口。
  *
- * <p>扫描范围包含整个 com.huayu.flowerisle，以便 A/C 在各自分支增加 Bean；当前分支只提供 B 的 Bean
- * 和 B 所声明的端口。A/C 的 Mapper 使用 {@code @Mapper} 注解即可被扫描。
+ * <p>扫描范围包含整个 com.huayu.flowerisle，以便 A/C 在各自分支增加 Bean；当前分支只提供 B 的 Bean 和 B 所声明的端口。A/C 的 Mapper 使用
+ * {@code @Mapper} 注解即可被扫描。
  */
 @SpringBootApplication(scanBasePackages = "com.huayu.flowerisle")
 @MapperScan(basePackages = "com.huayu.flowerisle", annotationClass = Mapper.class)
@@ -25,4 +25,3 @@ public class HuayuBackendApplication {
         SpringApplication.run(HuayuBackendApplication.class, args);
     }
 }
-

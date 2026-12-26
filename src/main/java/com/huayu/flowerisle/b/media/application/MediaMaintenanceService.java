@@ -136,7 +136,10 @@ public class MediaMaintenanceService {
                 time.utcNow().minusHours(properties.getMedia().getTempRetentionHours());
         int stalePending = assetMapper.findStaleUnbound(cutoff, 100).size();
         return new ReconciliationReport(
-                publicAssets.size(), List.copyOf(missing), deadJobs == null ? 0 : deadJobs, stalePending);
+                publicAssets.size(),
+                List.copyOf(missing),
+                deadJobs == null ? 0 : deadJobs,
+                stalePending);
     }
 
     public record ReconciliationReport(
@@ -145,4 +148,3 @@ public class MediaMaintenanceService {
             long deadJobs,
             int staleUnboundUploads) {}
 }
-

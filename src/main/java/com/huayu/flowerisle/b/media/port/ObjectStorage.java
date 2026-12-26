@@ -24,4 +24,3 @@ public interface ObjectStorage {
 
     record StoredObject(long contentLength, String contentType, String versionId, String eTag) {}
 }
-

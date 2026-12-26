@@ -54,8 +54,7 @@ public class AdminSpeciesController {
             @RequestParam(required = false) @Size(max = 80) String q,
             @RequestParam(required = false) @Size(max = 120) String family,
             @RequestParam(required = false) PubState status) {
-        return privateOk(
-                speciesService.listAdmin(actors.current(), page, size, q, family, status));
+        return privateOk(speciesService.listAdmin(actors.current(), page, size, q, family, status));
     }
 
     /** M10。 */
@@ -69,7 +68,8 @@ public class AdminSpeciesController {
     public ResponseEntity<ApiResponse<Saved>> create(
             @RequestHeader("Idempotency-Key") @NotBlank @Size(min = 8, max = 128) String key,
             @Valid @RequestBody FlowerForm form) {
-        ApiResponse<Saved> body = ApiResponse.ok(speciesService.createDraft(actors.current(), key, form));
+        ApiResponse<Saved> body =
+                ApiResponse.ok(speciesService.createDraft(actors.current(), key, form));
         return ResponseEntity.status(HttpStatus.CREATED)
                 .header(HttpHeaders.CACHE_CONTROL, PRIVATE_NO_STORE)
                 .body(body);
@@ -84,8 +84,7 @@ public class AdminSpeciesController {
 
     /** M13。 */
     @PostMapping("/status")
-    public ResponseEntity<ApiResponse<BatchResult>> changeStatus(
-            @Valid @RequestBody Batch batch) {
+    public ResponseEntity<ApiResponse<BatchResult>> changeStatus(@Valid @RequestBody Batch batch) {
         return privateOk(speciesService.changeStatus(actors.current(), batch));
     }
 
@@ -95,4 +94,3 @@ public class AdminSpeciesController {
                 .body(ApiResponse.ok(value));
     }
 }
-

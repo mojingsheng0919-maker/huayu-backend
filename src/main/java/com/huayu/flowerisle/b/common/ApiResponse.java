@@ -7,4 +7,3 @@ public record ApiResponse<T>(String code, String message, T data, String traceId
         return new ApiResponse<>("OK", "操作成功", data, TraceContext.currentTraceId());
     }
 }
-

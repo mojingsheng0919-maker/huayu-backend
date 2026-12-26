@@ -24,9 +24,8 @@ A 的认证过滤器应把已验证会话写入 Spring Security `SecurityContext
 
 - `MediaBindingFacade.bind(actor, assetIds, ContentKind.WORK, workId, revision)`：在 C 的本地事务内调用；`revision` 使用作品修订号（不是工作台 `taskVersion`）。失败语义：非本人 403 `MEDIA_NOT_OWNED`；不存在/非 READY 409 `MEDIA_NOT_READY`；用途不符 422 `VALIDATION_FAILED`；同目标版本重复绑定不同集合 409 `STATE_CONFLICT`。
 - `MediaEventConsumer.onMediaRelease(ContentEvent)` / `onContentHidden(ContentEvent)`：同步返回 ack 表示事件回执和持久任务已登记，不是衍生图已发布完。事件信封固定含 `eventId,eventType,schemaVersion,targetType,targetId,revision,occurredAt,traceId`。`MEDIA_RELEASE` 的 `targetType` 首期为 `WORK`；`CONTENT_HIDDEN` 接受 `WORK`/`SPECIES`/`TEMPLATE`。B 不接收原始图片地址或签名 URL。
-- `SpeciesCatalogFacade.checkReferences`、`TutorialCatalogFacade`：供 C 在稿件保存/提交时校验有效花种/教程；下架或不存在返回不匹配，不泄露草稿。
+- `SpeciesCatalogFacade`：`isPublishedSpecies` / `findPublishedSpecies`；`TutorialCatalogFacade`：`isPublishedTemplate` / `findPublishedTemplate` / `templateMatchesSpecies`。供 C 在稿件保存/提交时校验有效花种/教程；下架或不存在返回空/不匹配，不泄露草稿。C 的 `Catalog.checkReferences(speciesId, templateId)` 由启动层组合这些 Facade 实现，B 不反向依赖 C。
 
 ## 4. O 的输入
 
 `visit_daily` 由 B 持久化，O 的去重访问汇总通过 `b.portal.port.VisitDailyRecorder.record(date, uv, source)` 写入（日期按 Asia/Shanghai 自然日）；未提供时 M19 的 `uv` 省略。`source` 为去重口径/来源标识，口径未确认不得写入。对象存储须开启版本或允许 B 使用随机写一次内部键；B 不抓取任何用户 URL。
-

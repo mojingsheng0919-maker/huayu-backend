@@ -26,9 +26,9 @@ Flyway 开启 `outOfOrder=true`，支持各负责人分支按不同时间合入�
 ## B 提供给 A/C 的公开能力
 
 - `b.media.api.MediaBindingFacade`：C 在保存/提交稿件版本时调用 `bind(actor, ids, kind, id, version)`；校验本人、用途、READY，非 READY 返回 409 `MEDIA_NOT_READY`，非本人返回 403 `MEDIA_NOT_OWNED`；同版本重复绑定同集合幂等，不同集合 409。
-- `b.species.api.SpeciesCatalogFacade`、`b.tutorial.api.TutorialCatalogFacade`：给 C 校验花种/模板引用、读取公开资料、确认资料是否可关联。只返回公开数据，不暴露编辑稿。
+- `b.species.api.SpeciesCatalogFacade`、`b.tutorial.api.TutorialCatalogFacade`：给 C 校验花种/模板公开状态、读取可预填公开资料；`templateMatchesSpecies` 校验教程与花种是否匹配。只返回公开数据，不暴露编辑稿。C 的 `Catalog.checkReferences(speciesId, templateId)` 由启动层组合这些 Facade 完成。
 - `b.media.api.MediaEventConsumer`：A/C 通过 Java 方法投递 `MEDIA_RELEASE`、`CONTENT_HIDDEN` 事件信封，不新增公开 HTTP 接口。消费成功返回 `ack`；同 eventId 重投幂等。
-- `b.portal.api.DashboardQueryFacade`：启动层可按需复用 B 的聚合权限裁剪。
+- `b.portal.application.DashboardService`：启动层可按需复用 B 的聚合权限裁剪（M19 Controller 已直接使用）。
 
 ## A/C/O 必须实现的端口
 
@@ -40,4 +40,3 @@ Flyway 开启 `outOfOrder=true`，支持各负责人分支按不同时间合入�
 - B 只在 `feat/backend-b-content-media` 上工作；建议 A 用 `feat/backend-a-*`、C 用 `feat/backend-c-*`。
 - 一次提交只交付一个可说明的小改动；合入 `main` 前发 PR、CI 全绿并取得至少一位复核人批准。B 的接口/数据库变更在 PR 中列明；不要修改或回滚其他所有者目录。
 - 跨模块接口变更先由 A/B/C 及 F/QA 确认；B 不静默改变 `flowerisle.openapi.json` 的共享字段。
-

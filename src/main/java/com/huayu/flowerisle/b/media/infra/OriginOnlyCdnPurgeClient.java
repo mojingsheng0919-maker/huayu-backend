@@ -8,8 +8,8 @@ import java.util.HexFormat;
 import org.springframework.stereotype.Component;
 
 /**
- * 本地/未接 CDN 环境的诚实回执：没有可清共享缓存，只表示源站对象删除流程已执行。
- * 生产若启用 CDN，O 提供真实 CdnPurgeClient Bean（例如 @Primary），不得把此回执当成边缘节点已清。
+ * 本地/未接 CDN 环境的诚实回执：没有可清共享缓存，只表示源站对象删除流程已执行。 生产若启用 CDN，O 提供真实 CdnPurgeClient
+ * Bean（例如 @Primary），不得把此回执当成边缘节点已清。
  */
 @Component
 public class OriginOnlyCdnPurgeClient implements CdnPurgeClient {
@@ -22,7 +22,8 @@ public class OriginOnlyCdnPurgeClient implements CdnPurgeClient {
                     "origin-only:"
                             + HexFormat.of()
                                     .formatHex(
-                                            digest.digest(publicUrl.getBytes(StandardCharsets.UTF_8)))
+                                            digest.digest(
+                                                    publicUrl.getBytes(StandardCharsets.UTF_8)))
                                     .substring(0, 12);
             return new PurgeReceipt("ORIGIN_ONLY", ref, true);
         } catch (NoSuchAlgorithmException ex) {
@@ -30,4 +31,3 @@ public class OriginOnlyCdnPurgeClient implements CdnPurgeClient {
         }
     }
 }
-

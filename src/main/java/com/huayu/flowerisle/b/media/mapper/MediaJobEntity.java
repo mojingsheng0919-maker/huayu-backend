@@ -30,4 +30,3 @@ public class MediaJobEntity {
     private LocalDateTime updatedAt;
     private Long version;
 }
-

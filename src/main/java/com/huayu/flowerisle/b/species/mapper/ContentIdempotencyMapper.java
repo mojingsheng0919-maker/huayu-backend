@@ -30,4 +30,3 @@ public interface ContentIdempotencyMapper extends BaseMapper<ContentIdempotencyE
             @Param("operation") String operation,
             @Param("idemKey") String idemKey);
 }
-

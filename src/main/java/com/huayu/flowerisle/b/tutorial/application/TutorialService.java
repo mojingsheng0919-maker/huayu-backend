@@ -158,6 +158,7 @@ public class TutorialService {
         }
         TutorialForm form = normalize(update.form());
         requirePublishedSpecies(form.speciesId());
+        TutorialForm beforeForm = json.read(entity.getDraftJson(), TutorialForm.class);
         LocalDateTime now = time.utcNow();
         long nextVersion = entity.getVersion() + 1;
         entity.setTitle(form.title());
@@ -168,7 +169,7 @@ public class TutorialService {
         entity.setUpdatedBy(actor.accountId());
         tutorialMapper.updateById(entity);
         mediaBinding.bind(actor, mediaIdsOf(form), ContentKind.TEMPLATE, id, nextVersion);
-        audit(actor, "TEMPLATE_UPDATE", id, nextVersion, null, form);
+        audit(actor, "TEMPLATE_UPDATE", id, nextVersion, beforeForm, form);
         AfterCommit.run(() -> cacheInvalidator.evictTutorial(id));
         return new Saved(id, nextVersion);
     }
@@ -179,9 +180,7 @@ public class TutorialService {
         for (Saved item : batch.items()) {
             ItemResult result;
             try {
-                result =
-                        transactions.execute(
-                                status -> applyStatus(actor, item, batch.action()));
+                result = transactions.execute(status -> applyStatus(actor, item, batch.action()));
             } catch (RuntimeException ex) {
                 log.error(
                         "tutorial batch item failed id={} action={}",
@@ -367,10 +366,7 @@ public class TutorialService {
         String tips = sanitizer.clean(input.tips());
         Seo seo = null;
         if (input.seo() != null) {
-            seo =
-                    new Seo(
-                            trim(input.seo().title()),
-                            trim(input.seo().description()));
+            seo = new Seo(trim(input.seo().title()), trim(input.seo().description()));
         }
         return new TutorialForm(
                 title,

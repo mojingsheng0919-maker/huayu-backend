@@ -11,4 +11,3 @@ public record ContentEvent(
         long revision,
         Instant occurredAt,
         String traceId) {}
-

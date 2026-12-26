@@ -13,7 +13,8 @@ public interface MaterialMapper extends BaseMapper<MaterialEntity> {
     @Delete("DELETE FROM material WHERE tutorial_id = #{tutorialId}")
     int deleteByTutorialId(@Param("tutorialId") String tutorialId);
 
-    @Select("SELECT * FROM material WHERE tutorial_id = #{tutorialId} ORDER BY position ASC, id ASC")
+    @Select(
+            "SELECT * FROM material WHERE tutorial_id = #{tutorialId} ORDER BY position ASC, id"
+                    + " ASC")
     List<MaterialEntity> findOrdered(@Param("tutorialId") String tutorialId);
 }
-

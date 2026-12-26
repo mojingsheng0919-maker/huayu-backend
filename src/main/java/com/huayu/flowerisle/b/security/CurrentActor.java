@@ -47,4 +47,3 @@ public record CurrentActor(
         return roles.stream().sorted().collect(Collectors.joining(","));
     }
 }
-

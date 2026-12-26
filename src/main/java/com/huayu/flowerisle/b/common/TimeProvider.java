@@ -32,4 +32,3 @@ public class TimeProvider {
         return LocalDate.now(clock.withZone(SHANGHAI));
     }
 }
-

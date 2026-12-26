@@ -89,4 +89,3 @@ public class FlowerIsleProperties {
         private String publicBaseUrl = "";
     }
 }
-

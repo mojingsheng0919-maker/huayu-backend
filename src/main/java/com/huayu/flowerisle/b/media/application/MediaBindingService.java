@@ -25,7 +25,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -134,7 +133,8 @@ public class MediaBindingService implements MediaBindingFacade, MediaReadFacade 
         if (mediaIds == null || mediaIds.isEmpty()) {
             return Map.of();
         }
-        List<MediaAssetEntity> assets = assetMapper.selectBatchIds(distinct(new ArrayList<>(mediaIds)));
+        List<MediaAssetEntity> assets =
+                assetMapper.selectBatchIds(distinct(new ArrayList<>(mediaIds)));
         Map<String, MediaAssetEntity> byId = new LinkedHashMap<>();
         assets.forEach(asset -> byId.put(asset.getId(), asset));
         Map<String, Pic> result = new LinkedHashMap<>();
@@ -170,7 +170,8 @@ public class MediaBindingService implements MediaBindingFacade, MediaReadFacade 
         if (mediaIds == null || mediaIds.isEmpty()) {
             return Map.of();
         }
-        List<MediaAssetEntity> assets = assetMapper.selectBatchIds(distinct(new ArrayList<>(mediaIds)));
+        List<MediaAssetEntity> assets =
+                assetMapper.selectBatchIds(distinct(new ArrayList<>(mediaIds)));
         Map<String, MediaAssetEntity> byId = new LinkedHashMap<>();
         assets.forEach(asset -> byId.put(asset.getId(), asset));
         Map<String, Pic> result = new LinkedHashMap<>();

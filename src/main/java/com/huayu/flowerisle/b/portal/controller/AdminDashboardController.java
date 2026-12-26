@@ -32,4 +32,3 @@ public class AdminDashboardController {
                 .body(ApiResponse.ok(dashboardService.getDashboard(actors.current())));
     }
 }
-

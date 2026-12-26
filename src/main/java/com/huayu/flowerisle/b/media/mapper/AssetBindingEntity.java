@@ -25,4 +25,3 @@ public class AssetBindingEntity {
     private LocalDateTime updatedAt;
     private Long version;
 }
-

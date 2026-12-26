@@ -57,7 +57,8 @@ public final class TutorialModels {
             @Valid Seo seo,
             @Size(max = 120) String sourceRef) {}
 
-    public record TutorialUpdate(@NotNull @Min(0) Long version, @NotNull @Valid TutorialForm form) {}
+    public record TutorialUpdate(
+            @NotNull @Min(0) Long version, @NotNull @Valid TutorialForm form) {}
 
     /** 公开字段白名单；非编辑版、无 sourceRef、无内部台账。 */
     public record TutorialPublic(
@@ -94,11 +95,7 @@ public final class TutorialModels {
             String id) {}
 
     public record TutorialEdit(
-            String id,
-            TutorialForm form,
-            long version,
-            PubState status,
-            List<Pic> images) {}
+            String id, TutorialForm form, long version, PubState status, List<Pic> images) {}
 
     public record Tutorials(List<TutorialCard> items, long page, int size, long total) {}
 }

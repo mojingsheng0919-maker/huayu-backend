@@ -7,4 +7,3 @@ public interface CdnPurgeClient {
 
     record PurgeReceipt(String mode, String reference, boolean purged) {}
 }
-

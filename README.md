@@ -12,13 +12,13 @@
 
 ## 本地构建
 
-要求 Java 21、Maven Wrapper；首次可执行 `mvn wrapper:wrapper -Dmaven=3.9.9` 生成/更新 Wrapper。
+要求 Java 21；仓库已带 Maven Wrapper（Maven 3.9.9）。
 
 ```powershell
 .\mvnw.cmd spotless:check checkstyle:check test
 ```
 
-完整集成测试需要可用的 Docker 引擎（Testcontainers 启动 MySQL 8、Redis 7 和 MinIO）。没有 Docker 时 `test` 中按 Tag 排除的集成测试不会假通过；带 `integration` 标签的测试必须单独执行并留证：
+完整集成测试需要可用的 Docker 引擎（Testcontainers 启动 MySQL 8.4、Redis 7.4 和 MinIO）。普通 `test` 只运行不连数据库的单测；`*IT` 由 Failsafe 在 `verify` 阶段运行，未运行时会明确标记为 skipped，不能当作集成通过。真实执行命令：
 
 ```powershell
 .\mvnw.cmd -Pintegration verify
@@ -37,6 +37,12 @@
 - `PublicWorkQueryPort`：C 的公开作品卡片、按花种/教程查询与计数、首页作品流；
 - `WorkDashboardPort`：C 的工作台提交数、待办、工单与队列；
 - `WorkVisibilityPort`：C 确认作品版本仍是当前公开版本。
+- `SpeciesCatalogFacade` / `TutorialCatalogFacade`：B 对 C 暴露的公开资料读取与引用校验 Facade。
 
 未提供时应用不能完整启动；这是有意的边界，不是待补的“演示登录”。接口说明和 JSON 形状见 [docs/integration-handoff.md](docs/integration-handoff.md)。
 
+## 交付口径
+
+- 接口契约来源为需求包 `flowerisle.openapi.json`，本仓库不复制/篡改该共享契约；实现中的已确认口径与补充错误码见设计文档。
+- HOT 综合分为 `favoriteCount×3 + publicWorkCount`，FAVORITES 仅按收藏数；排序降级与工作台裁剪见设计文档。
+- `content_audit_log` 是 B 内容编辑/发布/下架的管理审计表，保留操作者、动作、目标、版本、前后快照与 traceId；不是 A 的通用 operation_log。

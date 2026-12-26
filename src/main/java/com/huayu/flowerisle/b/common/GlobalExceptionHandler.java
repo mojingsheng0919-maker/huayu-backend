@@ -34,6 +34,7 @@ public class GlobalExceptionHandler {
                         ex.getFields(),
                         ex.getRetryAfter());
         ResponseEntity.BodyBuilder response = ResponseEntity.status(ex.getStatus());
+        response.header("Cache-Control", "private, no-store");
         if (ex.getRetryAfter() != null) {
             response.header("Retry-After", String.valueOf(ex.getRetryAfter()));
         }
@@ -53,6 +54,7 @@ public class GlobalExceptionHandler {
                                                 ? "非法值"
                                                 : error.getDefaultMessage()));
         return ResponseEntity.unprocessableEntity()
+                .header("Cache-Control", "private, no-store")
                 .body(
                         new ApiError(
                                 "VALIDATION_FAILED",
@@ -68,6 +70,7 @@ public class GlobalExceptionHandler {
         ex.getConstraintViolations()
                 .forEach(v -> fields.put(v.getPropertyPath().toString(), v.getMessage()));
         return ResponseEntity.unprocessableEntity()
+                .header("Cache-Control", "private, no-store")
                 .body(
                         new ApiError(
                                 "VALIDATION_FAILED",
@@ -85,18 +88,21 @@ public class GlobalExceptionHandler {
     })
     public ResponseEntity<ApiError> handleBadRequest(Exception ex) {
         return ResponseEntity.badRequest()
+                .header("Cache-Control", "private, no-store")
                 .body(ApiError.of("BAD_REQUEST", "请求格式或参数错误"));
     }
 
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiError> handleDenied(AccessDeniedException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .header("Cache-Control", "private, no-store")
                 .body(ApiError.of("FORBIDDEN", "无权执行该操作"));
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ApiError> handleNoResource(NoResourceFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .header("Cache-Control", "private, no-store")
                 .body(ApiError.of("NOT_FOUND", "资源不存在"));
     }
 
@@ -104,15 +110,15 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleData(DataAccessException ex) {
         log.error("database operation failed", ex);
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .header("Cache-Control", "private, no-store")
                 .body(ApiError.of("UNAVAILABLE", "服务暂不可用，请稍后重试"));
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ApiError> handleUnexpected(
-            Exception ex, HttpServletRequest request) {
+    public ResponseEntity<ApiError> handleUnexpected(Exception ex, HttpServletRequest request) {
         log.error("unhandled request failure path={}", request.getRequestURI(), ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .header("Cache-Control", "private, no-store")
                 .body(ApiError.of("INTERNAL_ERROR", "服务内部错误"));
     }
 }
-

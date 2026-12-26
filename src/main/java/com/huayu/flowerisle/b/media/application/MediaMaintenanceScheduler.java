@@ -28,4 +28,3 @@ public class MediaMaintenanceScheduler {
         maintenanceService.reconcile();
     }
 }
-

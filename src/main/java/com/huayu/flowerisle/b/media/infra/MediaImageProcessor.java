@@ -9,7 +9,6 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Iterator;
-import java.util.Locale;
 import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
@@ -19,9 +18,7 @@ import javax.imageio.stream.ImageInputStream;
 import javax.imageio.stream.ImageOutputStream;
 import org.springframework.stereotype.Component;
 
-/**
- * 受限解码 + 去元数据重编码。只把解码后的像素写到新的 JPEG，原文件中的 EXIF/XMP/评论等不会带入衍生图。
- */
+/** 受限解码 + 去元数据重编码。只把解码后的像素写到新的 JPEG，原文件中的 EXIF/XMP/评论等不会带入衍生图。 */
 @Component
 public class MediaImageProcessor {
 
@@ -40,7 +37,8 @@ public class MediaImageProcessor {
         if (!actualMime.equalsIgnoreCase(declaredMime)) {
             throw new ImageRejectedException("文件真实格式与声明类型不一致");
         }
-        try (ImageInputStream input = ImageIO.createImageInputStream(new ByteArrayInputStream(original))) {
+        try (ImageInputStream input =
+                ImageIO.createImageInputStream(new ByteArrayInputStream(original))) {
             if (input == null) {
                 throw new ImageRejectedException("图片无法解码");
             }
@@ -85,9 +83,7 @@ public class MediaImageProcessor {
         if (bytes == null || bytes.length < 12) {
             return null;
         }
-        if ((bytes[0] & 0xff) == 0xff
-                && (bytes[1] & 0xff) == 0xd8
-                && (bytes[2] & 0xff) == 0xff) {
+        if ((bytes[0] & 0xff) == 0xff && (bytes[1] & 0xff) == 0xd8 && (bytes[2] & 0xff) == 0xff) {
             return "image/jpeg";
         }
         if ((bytes[0] & 0xff) == 0x89
@@ -115,7 +111,8 @@ public class MediaImageProcessor {
 
     private static BufferedImage toOpaqueRgb(BufferedImage source) {
         BufferedImage target =
-                new BufferedImage(source.getWidth(), source.getHeight(), BufferedImage.TYPE_INT_RGB);
+                new BufferedImage(
+                        source.getWidth(), source.getHeight(), BufferedImage.TYPE_INT_RGB);
         Graphics2D graphics = target.createGraphics();
         try {
             graphics.setColor(Color.WHITE);
@@ -180,4 +177,3 @@ public class MediaImageProcessor {
             byte[] publicBytes,
             byte[] previewBytes) {}
 }
-

@@ -4,4 +4,3 @@
  * <p>此包只有占位说明，本分支不包含 A 的业务代码。A 在独立模块/分支中实现，需要 B 数据时依赖 B 的公开 Facade，不要修改 B 包内类。
  */
 package com.huayu.flowerisle.a;
-

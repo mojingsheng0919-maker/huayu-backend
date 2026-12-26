@@ -16,4 +16,3 @@ public interface WorkDashboardPort {
 
     List<DashboardCaseView> openCases(int limit);
 }
-

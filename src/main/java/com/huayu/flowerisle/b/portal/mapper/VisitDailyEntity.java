@@ -21,4 +21,3 @@ public class VisitDailyEntity {
     private LocalDateTime updatedAt;
     private Long version;
 }
-

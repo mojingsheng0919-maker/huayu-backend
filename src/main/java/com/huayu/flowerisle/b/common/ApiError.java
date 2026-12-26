@@ -15,4 +15,3 @@ public record ApiError(
         return new ApiError(code, message, TraceContext.currentTraceId(), null, null);
     }
 }
-

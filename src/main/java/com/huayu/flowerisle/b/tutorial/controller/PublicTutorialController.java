@@ -48,4 +48,3 @@ public class PublicTutorialController {
         return ApiResponse.ok(tutorialQueryService.getPublic(id));
     }
 }
-

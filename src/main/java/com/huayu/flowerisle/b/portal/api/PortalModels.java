@@ -41,8 +41,7 @@ public final class PortalModels {
             int size,
             long total) {}
 
-    public record Trend(
-            LocalDate date, long registered, long submitted) {}
+    public record Trend(LocalDate date, long registered, long submitted) {}
 
     public record Dashboard(
             Long uv,
@@ -53,4 +52,3 @@ public final class PortalModels {
             List<DashboardTaskView> tasks,
             List<DashboardCaseView> cases) {}
 }
-

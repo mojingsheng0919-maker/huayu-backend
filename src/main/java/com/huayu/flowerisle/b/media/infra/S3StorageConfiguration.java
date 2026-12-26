@@ -49,4 +49,3 @@ public class S3StorageConfiguration {
         return S3Configuration.builder().pathStyleAccessEnabled(storage.isPathStyle()).build();
     }
 }
-

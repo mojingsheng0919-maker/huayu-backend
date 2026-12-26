@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
   <parent>
@@ -33,7 +31,7 @@
     <jacoco.version>0.8.12</jacoco.version>
     <google-java-format.version>1.24.0</google-java-format.version>
     <surefire.version>3.5.2</surefire.version>
-    <test.excludedGroups>integration</test.excludedGroups>
+    <integration.skip>true</integration.skip>
   </properties>
 
   <dependencyManagement>
@@ -200,14 +198,14 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
         <version>${surefire.version}</version>
-        <configuration>
-          <excludedGroups>${test.excludedGroups}</excludedGroups>
-        </configuration>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-failsafe-plugin</artifactId>
         <version>${surefire.version}</version>
+        <configuration>
+          <skipTests>${integration.skip}</skipTests>
+        </configuration>
         <executions>
           <execution>
             <goals>
@@ -242,8 +240,10 @@
         <executions>
           <execution>
             <id>spotless-check</id>
+            <goals>
+              <goal>check</goal>
+            </goals>
             <phase>verify</phase>
-            <goals><goal>check</goal></goals>
           </execution>
         </executions>
       </plugin>
@@ -260,8 +260,10 @@
         <executions>
           <execution>
             <id>checkstyle-check</id>
+            <goals>
+              <goal>check</goal>
+            </goals>
             <phase>verify</phase>
-            <goals><goal>check</goal></goals>
           </execution>
         </executions>
       </plugin>
@@ -272,12 +274,16 @@
         <executions>
           <execution>
             <id>prepare-agent</id>
-            <goals><goal>prepare-agent</goal></goals>
+            <goals>
+              <goal>prepare-agent</goal>
+            </goals>
           </execution>
           <execution>
             <id>report</id>
+            <goals>
+              <goal>report</goal>
+            </goals>
             <phase>verify</phase>
-            <goals><goal>report</goal></goals>
           </execution>
         </executions>
       </plugin>
@@ -288,20 +294,8 @@
     <profile>
       <id>integration</id>
       <properties>
-        <test.excludedGroups/>
+        <integration.skip>false</integration.skip>
       </properties>
-      <build>
-        <plugins>
-          <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-surefire-plugin</artifactId>
-            <configuration>
-              <skipTests>true</skipTests>
-            </configuration>
-          </plugin>
-        </plugins>
-      </build>
     </profile>
   </profiles>
 </project>
-

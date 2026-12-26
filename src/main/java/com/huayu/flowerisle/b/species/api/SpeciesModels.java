@@ -115,17 +115,15 @@ public final class SpeciesModels {
             String id) {}
 
     public record FlowerEdit(
-            String id,
-            FlowerForm form,
-            long version,
-            PubState status,
-            List<Pic> images) {}
+            String id, FlowerForm form, long version, PubState status, List<Pic> images) {}
 
     public record Flowers(List<FlowerCard> items, long page, int size, long total) {}
 
-    public record Saved(String id, long version) {}
+    public record Saved(@NotBlank String id, @Min(0) long version) {}
 
-    public record Batch(@Size(min = 1, max = 100) List<@NotNull @Valid Saved> items, @NotNull BatchAction action) {}
+    public record Batch(
+            @Size(min = 1, max = 100) List<@NotNull @Valid Saved> items,
+            @NotNull BatchAction action) {}
 
     public record ItemResult(String id, boolean ok, String code, Long version) {}
 

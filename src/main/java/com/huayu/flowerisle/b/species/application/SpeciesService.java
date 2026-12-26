@@ -166,17 +166,9 @@ public class SpeciesService implements SpeciesCatalogFacade {
                             entity.setCreatedBy(actor.accountId());
                             entity.setUpdatedBy(actor.accountId());
                             insertSpecies(entity);
-                            mediaBinding.bind(
-                                    actor, form.mediaIds(), ContentKind.SPECIES, id, 1L);
+                            mediaBinding.bind(actor, form.mediaIds(), ContentKind.SPECIES, id, 1L);
                             replaceImages(id, form.mediaIds(), now);
-                            audit(
-                                    actor,
-                                    "SPECIES_CREATE",
-                                    id,
-                                    1L,
-                                    null,
-                                    form,
-                                    null);
+                            audit(actor, "SPECIES_CREATE", id, 1L, null, form, null);
                             return new IdempotentResult(id, 1L);
                         });
         return new Saved(result.id(), result.version());
@@ -200,6 +192,7 @@ public class SpeciesService implements SpeciesCatalogFacade {
         if (slugOwner != null && !slugOwner.getId().equals(id)) {
             throw BizException.conflict("SLUG_CONFLICT", "slug 已被占用");
         }
+        FlowerForm beforeForm = json.read(entity.getDraftJson(), FlowerForm.class);
         LocalDateTime now = time.utcNow();
         long nextVersion = entity.getVersion() + 1;
         String oldSlug = entity.getSlug();
@@ -216,14 +209,7 @@ public class SpeciesService implements SpeciesCatalogFacade {
         }
         mediaBinding.bind(actor, form.mediaIds(), ContentKind.SPECIES, id, nextVersion);
         replaceImages(id, form.mediaIds(), now);
-        audit(
-                actor,
-                "SPECIES_UPDATE",
-                id,
-                nextVersion,
-                entity.getStatus(),
-                form,
-                null);
+        audit(actor, "SPECIES_UPDATE", id, nextVersion, beforeForm, form, null);
         String newSlug = form.slug();
         com.huayu.flowerisle.b.common.AfterCommit.run(
                 () -> {
@@ -241,20 +227,18 @@ public class SpeciesService implements SpeciesCatalogFacade {
         for (Saved item : batch.items()) {
             ItemResult result;
             try {
-                result =
-                        transactions.execute(
-                                status -> applyStatus(actor, item, batch.action()));
+                result = transactions.execute(status -> applyStatus(actor, item, batch.action()));
             } catch (BizException ex) {
                 result = new ItemResult(item.id(), false, ex.getCode(), null);
             } catch (RuntimeException ex) {
                 log.error(
-                        "species batch item failed id={} action={}",
-                        item.id(),
-                        batch.action(),
-                        ex);
+                        "species batch item failed id={} action={}", item.id(), batch.action(), ex);
                 result = new ItemResult(item.id(), false, "INTERNAL_ERROR", null);
             }
-            results.add(result == null ? new ItemResult(item.id(), false, "INTERNAL_ERROR", null) : result);
+            results.add(
+                    result == null
+                            ? new ItemResult(item.id(), false, "INTERNAL_ERROR", null)
+                            : result);
         }
         return new BatchResult(List.copyOf(results));
     }
@@ -320,20 +304,21 @@ public class SpeciesService implements SpeciesCatalogFacade {
         speciesMapper.updateById(entity);
         aliasMapper.deleteBySpeciesId(entity.getId());
         releaseCoordinator.revokeTarget(ContentKind.SPECIES, entity.getId());
-        audit(actor, "SPECIES_TAKEDOWN", entity.getId(), version, beforeStatus, PubState.TAKEDOWN, null);
+        audit(
+                actor,
+                "SPECIES_TAKEDOWN",
+                entity.getId(),
+                version,
+                beforeStatus,
+                PubState.TAKEDOWN,
+                null);
         String slug = entity.getSlug();
-        com.huayu.flowerisle.b.common.AfterCommit.run(
-                () -> cacheInvalidator.evictSpecies(slug));
+        com.huayu.flowerisle.b.common.AfterCommit.run(() -> cacheInvalidator.evictSpecies(slug));
         return new ItemResult(entity.getId(), true, "OK", version);
     }
 
     public Flowers listAdmin(
-            CurrentActor actor,
-            int page,
-            int size,
-            String q,
-            String family,
-            PubState status) {
+            CurrentActor actor, int page, int size, String q, String family, PubState status) {
         requireEditor(actor);
         String pattern = optionalPattern(q, 80);
         String exactFamily = TextRules.trimToNull(family);
@@ -440,7 +425,8 @@ public class SpeciesService implements SpeciesCatalogFacade {
                     Comparator.comparingLong(
                                     (SpeciesEntity entity) ->
                                             Math.multiplyExact(
-                                                            favorites.getOrDefault(entity.getId(), 0L),
+                                                            favorites.getOrDefault(
+                                                                    entity.getId(), 0L),
                                                             3L)
                                                     + works.getOrDefault(entity.getId(), 0L))
                             .reversed()
@@ -517,8 +503,7 @@ public class SpeciesService implements SpeciesCatalogFacade {
 
     private FlowerDetail buildDetail(SpeciesEntity entity) {
         FlowerPublic flower = json.read(entity.getPublishedSnapshot(), FlowerPublic.class);
-        List<String> mediaIds =
-                flower.mediaIds() == null ? List.of() : flower.mediaIds();
+        List<String> mediaIds = flower.mediaIds() == null ? List.of() : flower.mediaIds();
         Map<String, Pic> pics = mediaRead.publicPics(mediaIds);
         List<Pic> gallery = new ArrayList<>();
         for (String mediaId : mediaIds) {
@@ -833,4 +818,3 @@ public class SpeciesService implements SpeciesCatalogFacade {
         }
     }
 }
-

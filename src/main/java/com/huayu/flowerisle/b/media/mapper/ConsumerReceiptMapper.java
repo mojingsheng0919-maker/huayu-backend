@@ -15,4 +15,3 @@ public interface ConsumerReceiptMapper extends BaseMapper<ConsumerReceiptEntity>
     ConsumerReceiptEntity findByEvent(
             @Param("consumer") String consumer, @Param("eventId") String eventId);
 }
-

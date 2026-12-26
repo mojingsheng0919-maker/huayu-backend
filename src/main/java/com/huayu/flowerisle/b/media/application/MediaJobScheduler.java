@@ -23,4 +23,3 @@ public class MediaJobScheduler {
         runner.runOnce();
     }
 }
-

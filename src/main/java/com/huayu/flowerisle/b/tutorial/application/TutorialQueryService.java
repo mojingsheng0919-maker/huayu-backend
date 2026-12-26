@@ -97,10 +97,7 @@ public class TutorialQueryService implements TutorialCatalogFacade {
         if (effective == AdminSort.LATEST) {
             long total =
                     tutorialMapper.countAdmin(
-                            status == null ? null : status.name(),
-                            species,
-                            difficulty,
-                            pattern);
+                            status == null ? null : status.name(), species, difficulty, pattern);
             List<TutorialEntity> rows =
                     tutorialMapper.findAdminPage(
                             status == null ? null : status.name(),
@@ -119,8 +116,7 @@ public class TutorialQueryService implements TutorialCatalogFacade {
             Map<String, Long> favorites = favoriteCountsOrThrow(ids(all));
             all.sort(
                     Comparator.comparingLong(
-                                    (TutorialEntity e) ->
-                                            favorites.getOrDefault(e.getId(), 0L))
+                                    (TutorialEntity e) -> favorites.getOrDefault(e.getId(), 0L))
                             .reversed()
                             .thenComparing(TutorialEntity::getId));
             int from = Math.min(all.size(), (page - 1) * size);
@@ -182,10 +178,12 @@ public class TutorialQueryService implements TutorialCatalogFacade {
         }
         PublicSort effective = sort == null ? PublicSort.LATEST : sort;
         if (effective == PublicSort.LATEST) {
-            return listPublicLatest(pattern, materialPattern, difficulty, maxMinutes, species, page, size);
+            return listPublicLatest(
+                    pattern, materialPattern, difficulty, maxMinutes, species, page, size);
         }
         try {
-            List<TutorialEntity> all = loadPublicCandidates(pattern, materialPattern, difficulty, maxMinutes, species);
+            List<TutorialEntity> all =
+                    loadPublicCandidates(pattern, materialPattern, difficulty, maxMinutes, species);
             if (all.isEmpty()) {
                 return new Tutorials(List.of(), page, size, 0);
             }
@@ -213,11 +211,13 @@ public class TutorialQueryService implements TutorialCatalogFacade {
             all.sort(comparator);
             int from = Math.min(all.size(), (page - 1) * size);
             int to = Math.min(all.size(), from + size);
-            return new Tutorials(toCards(all.subList(from, to), null, false), page, size, all.size());
+            return new Tutorials(
+                    toCards(all.subList(from, to), null, false), page, size, all.size());
         } catch (RuntimeException ex) {
             metrics.degraded("tutorial_" + effective.name().toLowerCase() + "_fallback_latest");
             log.warn("tutorial {} sort degraded to LATEST", effective);
-            return listPublicLatest(pattern, materialPattern, difficulty, maxMinutes, species, page, size);
+            return listPublicLatest(
+                    pattern, materialPattern, difficulty, maxMinutes, species, page, size);
         }
     }
 
@@ -245,7 +245,11 @@ public class TutorialQueryService implements TutorialCatalogFacade {
     }
 
     private List<TutorialEntity> loadPublicCandidates(
-            String pattern, String materialPattern, Integer difficulty, Integer maxMinutes, String speciesId) {
+            String pattern,
+            String materialPattern,
+            Integer difficulty,
+            Integer maxMinutes,
+            String speciesId) {
         int fetchSize = 100;
         List<TutorialEntity> all = new ArrayList<>();
         long offset = 0;
@@ -345,8 +349,7 @@ public class TutorialQueryService implements TutorialCatalogFacade {
     }
 
     public List<TutorialCard> publishedCardsBySpecies(String speciesId, int limit) {
-        return toCards(
-                tutorialMapper.findPublishedBySpecies(speciesId, limit), null, false);
+        return toCards(tutorialMapper.findPublishedBySpecies(speciesId, limit), null, false);
     }
 
     public List<TutorialCard> featured(int limit) {
@@ -362,14 +365,19 @@ public class TutorialQueryService implements TutorialCatalogFacade {
         if (normalized == null || normalized.length() > 80) {
             throw BizException.validation("q", "关键词长度必须为 1–80");
         }
-        List<TutorialEntity> rows = tutorialMapper.searchPublished(TextRules.likePattern(normalized));
+        List<TutorialEntity> rows =
+                tutorialMapper.searchPublished(TextRules.likePattern(normalized));
         List<TutorialCard> cards = toCards(rows, null, false);
         List<SearchHit<TutorialCard>> hits = new ArrayList<>();
         for (int i = 0; i < rows.size() && i < cards.size(); i++) {
             hits.add(
                     new SearchHit<>(
                             cards.get(i),
-                            List.of(json.read(rows.get(i).getPublishedSnapshot(), TutorialPublic.class).title())));
+                            List.of(
+                                    json.read(
+                                                    rows.get(i).getPublishedSnapshot(),
+                                                    TutorialPublic.class)
+                                            .title())));
         }
         return hits;
     }
@@ -398,14 +406,11 @@ public class TutorialQueryService implements TutorialCatalogFacade {
             }
         }
         Map<String, Pic> covers =
-                admin
-                        ? mediaRead.editorPreviews(actor, coverIds)
-                        : mediaRead.publicPics(coverIds);
+                admin ? mediaRead.editorPreviews(actor, coverIds) : mediaRead.publicPics(coverIds);
         List<TutorialCard> cards = new ArrayList<>();
         for (TutorialEntity entity : rows) {
             TutorialForm form = forms.get(entity.getId());
-            List<Material> materials =
-                    form.materials() == null ? List.of() : form.materials();
+            List<Material> materials = form.materials() == null ? List.of() : form.materials();
             cards.add(
                     new TutorialCard(
                             entity.getId(),
@@ -515,4 +520,3 @@ public class TutorialQueryService implements TutorialCatalogFacade {
         return TextRules.likePattern(trimmed);
     }
 }
-

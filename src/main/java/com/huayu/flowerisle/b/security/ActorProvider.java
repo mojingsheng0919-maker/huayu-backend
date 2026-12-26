@@ -4,4 +4,3 @@ public interface ActorProvider {
 
     CurrentActor current();
 }
-

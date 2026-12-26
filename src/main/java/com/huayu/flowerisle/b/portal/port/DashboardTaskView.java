@@ -14,4 +14,3 @@ public record DashboardTaskView(
         String machineResult,
         User author,
         Instant createdAt) {}
-

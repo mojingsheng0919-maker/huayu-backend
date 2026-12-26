@@ -28,4 +28,3 @@ public class SpeciesEntity {
     private String updatedBy;
     private String publishedBy;
 }
-

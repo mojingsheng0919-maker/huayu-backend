@@ -29,11 +29,7 @@ public class BizException extends RuntimeException {
 
     public static BizException unauthorized() {
         return new BizException(
-                HttpStatus.UNAUTHORIZED,
-                "SESSION_EXPIRED",
-                "缺少有效凭证或会话已过期",
-                null,
-                null);
+                HttpStatus.UNAUTHORIZED, "SESSION_EXPIRED", "缺少有效凭证或会话已过期", null, null);
     }
 
     public static BizException validation(String message) {
@@ -68,16 +64,11 @@ public class BizException extends RuntimeException {
 
     public static BizException rateLimited(int retryAfter) {
         return new BizException(
-                HttpStatus.TOO_MANY_REQUESTS,
-                "RATE_LIMITED",
-                "请求过于频繁，请稍后再试",
-                null,
-                retryAfter);
+                HttpStatus.TOO_MANY_REQUESTS, "RATE_LIMITED", "请求过于频繁，请稍后再试", null, retryAfter);
     }
 
     public static BizException unavailable(String message) {
-        return new BizException(
-                HttpStatus.SERVICE_UNAVAILABLE, "UNAVAILABLE", message, null, null);
+        return new BizException(HttpStatus.SERVICE_UNAVAILABLE, "UNAVAILABLE", message, null, null);
     }
 
     public HttpStatus getStatus() {

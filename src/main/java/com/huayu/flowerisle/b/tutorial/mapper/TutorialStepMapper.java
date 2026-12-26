@@ -13,7 +13,8 @@ public interface TutorialStepMapper extends BaseMapper<TutorialStepEntity> {
     @Delete("DELETE FROM tutorial_step WHERE tutorial_id = #{tutorialId}")
     int deleteByTutorialId(@Param("tutorialId") String tutorialId);
 
-    @Select("SELECT * FROM tutorial_step WHERE tutorial_id = #{tutorialId} ORDER BY position ASC, id ASC")
+    @Select(
+            "SELECT * FROM tutorial_step WHERE tutorial_id = #{tutorialId} ORDER BY position ASC,"
+                    + " id ASC")
     List<TutorialStepEntity> findOrdered(@Param("tutorialId") String tutorialId);
 }
-

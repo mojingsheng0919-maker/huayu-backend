@@ -24,4 +24,3 @@ public class HtmlSanitizer {
                 .addProtocols("img", "src", "http", "https");
     }
 }
-

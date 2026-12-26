@@ -29,11 +29,7 @@ public final class TextRules {
         if (normalized == null) {
             return null;
         }
-        String escaped =
-                normalized
-                        .replace("\\", "\\\\")
-                        .replace("%", "\\%")
-                        .replace("_", "\\_");
+        String escaped = normalized.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
         return "%" + escaped + "%";
     }
 
@@ -54,4 +50,3 @@ public final class TextRules {
         return new ArrayList<>(result);
     }
 }
-

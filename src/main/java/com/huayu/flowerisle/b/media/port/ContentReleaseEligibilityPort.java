@@ -7,4 +7,3 @@ public interface ContentReleaseEligibilityPort {
 
     boolean isPublicAtRevision(ContentKind kind, String targetId, long revision);
 }
-

@@ -58,4 +58,3 @@ public class MediaMetrics {
         return registry.counter(name, tags);
     }
 }
-

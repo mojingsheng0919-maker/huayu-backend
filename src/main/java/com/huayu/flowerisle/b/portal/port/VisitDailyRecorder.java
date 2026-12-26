@@ -7,4 +7,3 @@ public interface VisitDailyRecorder {
 
     void record(LocalDate shanghaiDay, int uv, String source);
 }
-

@@ -25,4 +25,3 @@ public class ContentAuditLogEntity {
     private String traceId;
     private LocalDateTime createdAt;
 }
-

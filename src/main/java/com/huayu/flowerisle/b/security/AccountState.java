@@ -7,4 +7,3 @@ public enum AccountState {
     BANNED,
     DISABLED
 }
-

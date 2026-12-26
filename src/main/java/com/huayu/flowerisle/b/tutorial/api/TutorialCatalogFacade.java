@@ -11,4 +11,3 @@ public interface TutorialCatalogFacade {
 
     boolean templateMatchesSpecies(String templateId, String speciesId);
 }
-

@@ -40,4 +40,3 @@ public class MediaAssetEntity {
     private LocalDateTime updatedAt;
     private Long version;
 }
-

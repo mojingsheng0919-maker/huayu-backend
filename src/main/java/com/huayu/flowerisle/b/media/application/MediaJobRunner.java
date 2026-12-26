@@ -146,10 +146,8 @@ public class MediaJobRunner {
                         .orElseThrow(() -> new IllegalStateException("immutable object missing"));
         try {
             ProcessedImage processed = imageProcessor.process(original, asset.getActualMime());
-            String previewKey =
-                    "preview/" + asset.getId() + "/" + asset.getActualSha256() + ".jpg";
-            String stagedKey =
-                    "staging/" + asset.getId() + "/" + asset.getActualSha256() + ".jpg";
+            String previewKey = "preview/" + asset.getId() + "/" + asset.getActualSha256() + ".jpg";
+            String stagedKey = "staging/" + asset.getId() + "/" + asset.getActualSha256() + ".jpg";
             storage.putBytes(previewKey, processed.previewBytes(), "image/jpeg");
             storage.putBytes(stagedKey, processed.publicBytes(), "image/jpeg");
             LocalDateTime now = time.utcNow();
@@ -275,7 +273,8 @@ public class MediaJobRunner {
                                 if (locked.getPublicKey() == null) {
                                     assetMapper.setPublicKey(assetId, publicKey, now);
                                 }
-                                bindingMapper.activate(assetId, kind.name(), targetId, version, now);
+                                bindingMapper.activate(
+                                        assetId, kind.name(), targetId, version, now);
                             }
                             return true;
                         });
@@ -317,11 +316,7 @@ public class MediaJobRunner {
                         jobMapper.dead(job.getId(), error, now);
                     } else {
                         int delay = RETRY_MINUTES[Math.min(attempts - 1, RETRY_MINUTES.length - 1)];
-                        jobMapper.retry(
-                                job.getId(),
-                                now.plusMinutes(delay),
-                                error,
-                                now);
+                        jobMapper.retry(job.getId(), now.plusMinutes(delay), error, now);
                     }
                 });
         metrics.jobDead(job.getJobType());
@@ -352,7 +347,10 @@ public class MediaJobRunner {
                 cacheInvalidator.evictTutorial(targetId);
             }
         } catch (RuntimeException ex) {
-            log.warn("cache eviction after media release failed kind={} targetId={}", kind, targetId);
+            log.warn(
+                    "cache eviction after media release failed kind={} targetId={}",
+                    kind,
+                    targetId);
         }
     }
 

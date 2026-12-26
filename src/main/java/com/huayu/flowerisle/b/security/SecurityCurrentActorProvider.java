@@ -12,9 +12,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
-/**
- * 只消费 A 已建立的 Spring Security 身份，不校验/签发 JWT，也不读取请求头假装登录。
- */
+/** 只消费 A 已建立的 Spring Security 身份，不校验/签发 JWT，也不读取请求头假装登录。 */
 @Component
 public class SecurityCurrentActorProvider implements ActorProvider {
 
@@ -59,4 +57,3 @@ public class SecurityCurrentActorProvider implements ActorProvider {
         return upper;
     }
 }
-

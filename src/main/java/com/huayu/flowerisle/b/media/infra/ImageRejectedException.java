@@ -6,4 +6,3 @@ public class ImageRejectedException extends RuntimeException {
         super(message);
     }
 }
-

@@ -13,7 +13,8 @@ public interface SpeciesImageMapper extends BaseMapper<SpeciesImageEntity> {
     @Delete("DELETE FROM species_image WHERE species_id = #{speciesId}")
     int deleteBySpeciesId(@Param("speciesId") String speciesId);
 
-    @Select("SELECT * FROM species_image WHERE species_id = #{speciesId} ORDER BY position ASC, id ASC")
+    @Select(
+            "SELECT * FROM species_image WHERE species_id = #{speciesId} ORDER BY position ASC, id"
+                    + " ASC")
     List<SpeciesImageEntity> findOrdered(@Param("speciesId") String speciesId);
 }
-

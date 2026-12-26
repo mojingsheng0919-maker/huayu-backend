@@ -20,4 +20,3 @@ public class PortalMetrics {
         registry.counter("huayu.portal.cache", "result", result).increment();
     }
 }
-

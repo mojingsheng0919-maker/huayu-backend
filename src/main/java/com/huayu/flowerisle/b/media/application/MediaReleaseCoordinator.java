@@ -18,9 +18,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
-/**
- * 在业务事务内完成数据库侧的发布/撤回状态变化并登记持久任务；不在事务内访问对象存储或 CDN。
- */
+/** 在业务事务内完成数据库侧的发布/撤回状态变化并登记持久任务；不在事务内访问对象存储或 CDN。 */
 @Component
 public class MediaReleaseCoordinator {
 
@@ -48,7 +46,10 @@ public class MediaReleaseCoordinator {
         LocalDateTime now = time.utcNow();
         List<AssetBindingEntity> newBindings =
                 bindingMapper.lockByTargetVersion(kind.name(), targetId, version);
-        Set<String> keep = newBindings.stream().map(AssetBindingEntity::getAssetId).collect(Collectors.toSet());
+        Set<String> keep =
+                newBindings.stream()
+                        .map(AssetBindingEntity::getAssetId)
+                        .collect(Collectors.toSet());
         bindingMapper.deactivateTarget(kind.name(), targetId, now);
         for (MediaAssetEntity orphan :
                 assetMapper.findOrphansAfterTargetHidden(kind.name(), targetId)) {
@@ -81,6 +82,16 @@ public class MediaReleaseCoordinator {
         String dedup = "RELEASE:" + kind.name() + ":" + targetId + ":" + version;
         MediaJobEntity existing = jobMapper.findByDedupKey(dedup);
         if (existing != null) {
+            if ("SUCCEEDED".equals(existing.getState()) || "DEAD".equals(existing.getState())) {
+                existing.setState("PENDING");
+                existing.setAttempts(0);
+                existing.setNextAttemptAt(now);
+                existing.setLeaseUntil(null);
+                existing.setLastError(null);
+                existing.setUpdatedAt(now);
+                existing.setVersion(existing.getVersion() + 1);
+                jobMapper.updateById(existing);
+            }
             return existing;
         }
         MediaJobEntity job = new MediaJobEntity();
@@ -107,7 +118,18 @@ public class MediaReleaseCoordinator {
 
     public void ensureCleanupJob(String assetId, String publicKey, LocalDateTime now) {
         String dedup = "CLEANUP:" + assetId + ":" + publicKey;
-        if (jobMapper.findByDedupKey(dedup) != null) {
+        MediaJobEntity existing = jobMapper.findByDedupKey(dedup);
+        if (existing != null) {
+            if ("SUCCEEDED".equals(existing.getState()) || "DEAD".equals(existing.getState())) {
+                existing.setState("PENDING");
+                existing.setAttempts(0);
+                existing.setNextAttemptAt(now);
+                existing.setLeaseUntil(null);
+                existing.setLastError(null);
+                existing.setUpdatedAt(now);
+                existing.setVersion(existing.getVersion() + 1);
+                jobMapper.updateById(existing);
+            }
             return;
         }
         MediaJobEntity job = new MediaJobEntity();
@@ -128,4 +150,3 @@ public class MediaReleaseCoordinator {
         jobMapper.insert(job);
     }
 }
-

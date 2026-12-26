@@ -5,4 +5,3 @@ public interface WorkVisibilityPort {
 
     boolean isPublicAtRevision(String workId, long revision);
 }
-

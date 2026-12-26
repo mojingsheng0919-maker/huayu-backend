@@ -13,4 +13,3 @@ public interface MediaReadFacade {
     /** 仅编辑/管理员可用；返回短期私有预览地址，不返回公开 CDN 地址。 */
     Map<String, Pic> editorPreviews(CurrentActor actor, Collection<String> mediaIds);
 }
-

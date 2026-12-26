@@ -32,4 +32,3 @@ public class ContentReleaseEligibilityService implements ContentReleaseEligibili
         };
     }
 }
-

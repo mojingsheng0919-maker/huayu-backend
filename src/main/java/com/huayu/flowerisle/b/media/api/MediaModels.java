@@ -33,18 +33,12 @@ public final class MediaModels {
                             message = "仅支持 JPEG、PNG、WebP")
                     String mime,
             @NotNull @Min(1) @Max(10_485_760) Long bytes,
-            @NotNull
-                    @Pattern(
-                            regexp = "^[0-9a-fA-F]{64}$",
-                            message = "sha256 必须是 64 位十六进制")
+            @NotNull @Pattern(regexp = "^[0-9a-fA-F]{64}$", message = "sha256 必须是 64 位十六进制")
                     String sha256) {}
 
     public record Confirm(
             @NotBlank @Size(max = 40) String mediaId,
-            @NotBlank
-                    @Pattern(
-                            regexp = "^[0-9a-fA-F]{64}$",
-                            message = "sha256 必须是 64 位十六进制")
+            @NotBlank @Pattern(regexp = "^[0-9a-fA-F]{64}$", message = "sha256 必须是 64 位十六进制")
                     String sha256) {}
 
     public record Policy(
@@ -52,4 +46,3 @@ public final class MediaModels {
 
     public record Asset(String mediaId, AssetState state, String previewUrl, String reason) {}
 }
-
