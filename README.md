@@ -41,6 +41,8 @@
 
 未提供时应用不能完整启动；这是有意的边界，不是待补的“演示登录”。接口说明和 JSON 形状见 [docs/integration-handoff.md](docs/integration-handoff.md)。
 
+本机真实 MySQL/Redis/MinIO 容器验证结果、覆盖率与尚未达标项见 [docs/test-report.md](docs/test-report.md)。
+
 ## 交付口径
 
 - 接口契约来源为需求包 `flowerisle.openapi.json`，本仓库不复制/篡改该共享契约；实现中的已确认口径与补充错误码见设计文档。

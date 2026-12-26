@@ -33,6 +33,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -288,6 +289,94 @@ class MediaLifecycleIT extends AbstractBackendIT {
         } finally {
             properties.getRateLimit().setUploadMaxRequests(original);
         }
+    }
+
+    @Test
+    void confirmRejectsWrongDigestWaitsForMissingObjectAndExpiresCleanly() throws Exception {
+        byte[] png = pngBytes();
+        String sha = sha256(png);
+        MvcResult policyResult =
+                mvc.perform(
+                                post("/api/v1/media/upload-policy")
+                                        .with(user("alice").roles("USER"))
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .content(
+                                                mapper.writeValueAsString(
+                                                        Map.of(
+                                                                "purpose",
+                                                                "WORK",
+                                                                "mime",
+                                                                "image/png",
+                                                                "bytes",
+                                                                png.length,
+                                                                "sha256",
+                                                                sha))))
+                        .andExpect(status().isCreated())
+                        .andReturn();
+        String mediaId =
+                mapper.readTree(
+                                policyResult
+                                        .getResponse()
+                                        .getContentAsString(StandardCharsets.UTF_8))
+                        .path("data")
+                        .path("mediaId")
+                        .asText();
+
+        mvc.perform(
+                        post("/api/v1/media/confirm")
+                                .with(user("alice").roles("USER"))
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        mapper.writeValueAsString(
+                                                Map.of(
+                                                        "mediaId",
+                                                        mediaId,
+                                                        "sha256",
+                                                        "0".repeat(64)))))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+
+        // 浏览器尚未 PUT：可重试 409，且状态回到 UPLOAD_PENDING，不会误报 READY。
+        mvc.perform(
+                        post("/api/v1/media/confirm")
+                                .with(user("alice").roles("USER"))
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        mapper.writeValueAsString(
+                                                Map.of("mediaId", mediaId, "sha256", sha))))
+                .andExpect(status().isConflict())
+                .andExpect(header().string("Retry-After", "2"))
+                .andExpect(jsonPath("$.code").value("MEDIA_NOT_READY"));
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT state FROM media_asset WHERE id = ?",
+                                String.class,
+                                mediaId))
+                .isEqualTo("UPLOAD_PENDING");
+
+        jdbc.update(
+                "UPDATE media_asset SET upload_expires_at = ? WHERE id = ?",
+                LocalDateTime.ofInstant(time.instant().minusSeconds(60), java.time.ZoneOffset.UTC),
+                mediaId);
+        mvc.perform(
+                        post("/api/v1/media/confirm")
+                                .with(user("alice").roles("USER"))
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        mapper.writeValueAsString(
+                                                Map.of("mediaId", mediaId, "sha256", sha))))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("MEDIA_NOT_READY"));
+        mvc.perform(get("/api/v1/media/" + mediaId).with(user("alice").roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.state").value("REJECTED"))
+                .andExpect(jsonPath("$.data.reason").isNotEmpty());
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT state FROM media_asset WHERE id = ?",
+                                String.class,
+                                mediaId))
+                .isEqualTo("REJECTED");
     }
 
     private String uploadAndProcess(String username, String role, String purpose) throws Exception {
