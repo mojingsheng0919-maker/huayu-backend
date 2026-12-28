@@ -4,7 +4,7 @@ import com.huayu.flowerisle.b.common.ApiResponse;
 import com.huayu.flowerisle.b.portal.api.PortalModels.Home;
 import com.huayu.flowerisle.b.portal.api.PortalModels.Results;
 import com.huayu.flowerisle.b.portal.application.HomeService;
-import com.huayu.flowerisle.b.portal.application.SearchService;
+import com.huayu.flowerisle.b.search.application.SearchService;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;

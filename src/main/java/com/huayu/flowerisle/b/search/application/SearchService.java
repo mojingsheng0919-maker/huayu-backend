@@ -1,9 +1,9 @@
-package com.huayu.flowerisle.b.portal.application;
+package com.huayu.flowerisle.b.search.application;
 
 import com.huayu.flowerisle.b.common.BizException;
 import com.huayu.flowerisle.b.common.TextRules;
 import com.huayu.flowerisle.b.portal.api.PortalModels.Results;
-import com.huayu.flowerisle.b.portal.api.SearchHit;
+import com.huayu.flowerisle.b.search.api.SearchHit;
 import com.huayu.flowerisle.b.species.api.SpeciesModels.FlowerCard;
 import com.huayu.flowerisle.b.species.application.SpeciesService;
 import com.huayu.flowerisle.b.tutorial.api.TutorialModels.TutorialCard;

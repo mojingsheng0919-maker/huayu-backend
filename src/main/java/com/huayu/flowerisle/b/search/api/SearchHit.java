@@ -1,4 +1,4 @@
-package com.huayu.flowerisle.b.portal.api;
+package com.huayu.flowerisle.b.search.api;
 
 import java.util.List;
 
